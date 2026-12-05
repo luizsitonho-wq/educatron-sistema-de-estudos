@@ -1,0 +1,6 @@
+{
+  "name": "EduProvas - Plataforma Educacional de Provas, Correção e Flashcards",
+  "description": "EducaTron: projeto parceiro da escola, NÃO oficial. Plataforma educacional com correção de redações por IA no padrão ENEM e vestibulares, conversão de provas em simulados, diagnóstico e sessões de atividades diversas (quiz, associação de pares, discursivas e flashcards) com o mascote Betron.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,605 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary-50: #fff0f2;
+  --color-primary-100: #ffdde2;
+  --color-primary-200: #ffc0ca;
+  --color-primary-300: #ff8a9c;
+  --color-primary-400: #ff5c5c;
+  --color-primary-500: #9b111e;
+  --color-primary-600: #800020;
+  --color-primary-700: #6b001b;
+  --color-primary-800: #570016;
+  --color-primary-900: #450011;
+  --color-primary-950: #2b000a;
+}
+
+@layer base {
+  html {
+    transition: background-color 0.2s ease, color 0.2s ease;
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #ffffff;
+    color: #0f172a;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ========================================================================= */
+/* MODO ESCURO GLOBAL (EDUCATRON DARK THEME)                                  */
+/* Garante cobertura 100% uniforme e harmoniosa em todas as telas e modais   */
+/* ========================================================================= */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #020617;
+  color: #f1f5f9;
+}
+
+/* Superfícies e Cards */
+html.dark .bg-white {
+  background-color: #0f172a !important;
+  color: #f8fafc;
+}
+
+html.dark .bg-slate-50 {
+  background-color: #020617 !important;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
+/* Bordas */
+html.dark .border-slate-100,
+html.dark .border-slate-200 {
+  border-color: #1e293b !important;
+}
+
+html.dark .border-slate-300 {
+  border-color: #334155 !important;
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e293b !important;
+}
+
+/* Tipografia */
+html.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+/* Campos de Formulário no Modo Escuro */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0b1120 !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Campos de Formulário no Modo Claro */
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* Sombras refinadas para Modo Escuro */
+html.dark .shadow-xs,
+html.dark .shadow-sm,
+html.dark .shadow-md,
+html.dark .shadow-xl,
+html.dark .shadow-2xl {
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* Modal overlays e fundos translúcidos */
+html.dark [class*="bg-white/95"],
+html.dark [class*="bg-white/90"],
+html.dark [class*="bg-white/80"],
+html.dark header.bg-white\/95 {
+  background-color: rgba(15, 23, 42, 0.96) !important;
+  border-color: #1e293b !important;
+  color: #f8fafc;
+}
+
+html.dark [class*="bg-slate-50/"] {
+  background-color: rgba(11, 17, 32, 0.7) !important;
+}
+
+html.dark [class*="bg-slate-100/"] {
+  background-color: rgba(30, 41, 59, 0.7) !important;
+}
+
+html.dark footer.bg-white {
+  background-color: #0b1120 !important;
+  border-color: #1e293b !important;
+}
+
+/* ========================================================================= */
+/* PADRONIZAÇÃO DE BADGES E CONTAINERS COLORIDOS NO MODO ESCURO               */
+/* ========================================================================= */
+/* Primary (#800020 / #ff5c5c) */
+html.dark .bg-primary-50,
+html.dark .bg-primary-100,
+html.dark [class*="bg-primary-50/"],
+html.dark [class*="bg-primary-100/"] {
+  background-color: rgba(128, 0, 32, 0.22) !important;
+  color: #ffc0ca !important;
+}
+html.dark .bg-primary-200 {
+  background-color: rgba(128, 0, 32, 0.34) !important;
+  color: #ffdde2 !important;
+}
+
+/* Indigo */
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-100,
+html.dark [class*="bg-indigo-50/"],
+html.dark [class*="bg-indigo-100/"] {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+  color: #c7d2fe !important;
+}
+html.dark .bg-indigo-200 {
+  background-color: rgba(99, 102, 241, 0.28) !important;
+  color: #e0e7ff !important;
+}
+
+/* Emerald */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100,
+html.dark [class*="bg-emerald-50/"],
+html.dark [class*="bg-emerald-100/"] {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  color: #a7f3d0 !important;
+}
+html.dark .bg-emerald-200 {
+  background-color: rgba(16, 185, 129, 0.28) !important;
+  color: #d1fae5 !important;
+}
+
+/* Amber & Yellow */
+html.dark .bg-amber-50,
+html.dark .bg-amber-100,
+html.dark .bg-yellow-50,
+html.dark .bg-yellow-100,
+html.dark [class*="bg-amber-50/"],
+html.dark [class*="bg-amber-100/"] {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+  color: #fde68a !important;
+}
+html.dark .bg-amber-200,
+html.dark .bg-yellow-200 {
+  background-color: rgba(245, 158, 11, 0.28) !important;
+  color: #fef3c7 !important;
+}
+
+/* Rose & Red */
+html.dark .bg-rose-50,
+html.dark .bg-rose-100,
+html.dark .bg-red-50,
+html.dark .bg-red-100,
+html.dark [class*="bg-rose-50/"],
+html.dark [class*="bg-rose-100/"],
+html.dark [class*="bg-red-50/"] {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+  color: #fecdd3 !important;
+}
+html.dark .bg-rose-200,
+html.dark .bg-red-200 {
+  background-color: rgba(244, 63, 94, 0.28) !important;
+  color: #ffe4e6 !important;
+}
+
+/* Blue & Sky & Cyan */
+html.dark .bg-blue-50,
+html.dark .bg-blue-100,
+html.dark .bg-sky-50,
+html.dark .bg-sky-100,
+html.dark .bg-cyan-50,
+html.dark [class*="bg-blue-50/"],
+html.dark [class*="bg-blue-100/"] {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+  color: #bfdbfe !important;
+}
+html.dark .bg-blue-200 {
+  background-color: rgba(59, 130, 246, 0.28) !important;
+  color: #dbeafe !important;
+}
+
+/* Purple & Violet */
+html.dark .bg-purple-50,
+html.dark .bg-purple-100,
+html.dark .bg-violet-50,
+html.dark .bg-violet-100,
+html.dark [class*="bg-purple-50/"],
+html.dark [class*="bg-violet-50/"] {
+  background-color: rgba(168, 85, 247, 0.18) !important;
+  color: #e9d5ff !important;
+}
+html.dark .bg-purple-200,
+html.dark .bg-violet-200 {
+  background-color: rgba(168, 85, 247, 0.28) !important;
+  color: #f3e8ff !important;
+}
+
+/* Pink */
+html.dark .bg-pink-50,
+html.dark .bg-pink-100,
+html.dark [class*="bg-pink-50/"] {
+  background-color: rgba(236, 72, 153, 0.18) !important;
+  color: #fbcfe8 !important;
+}
+html.dark .bg-pink-200 {
+  background-color: rgba(236, 72, 153, 0.28) !important;
+  color: #fce7f3 !important;
+}
+
+/* ========================================================================= */
+/* BORDAS COLORIDAS NO MODO ESCURO (SEM OFUSCAR O USUÁRIO)                   */
+/* ========================================================================= */
+html.dark [class*="border-primary-100"],
+html.dark [class*="border-primary-200"],
+html.dark [class*="border-primary-300"] {
+  border-color: rgba(255, 92, 92, 0.32) !important;
+}
+
+html.dark [class*="border-indigo-100"],
+html.dark [class*="border-indigo-200"],
+html.dark [class*="border-indigo-300"] {
+  border-color: rgba(99, 102, 241, 0.3) !important;
+}
+
+html.dark [class*="border-emerald-100"],
+html.dark [class*="border-emerald-200"],
+html.dark [class*="border-emerald-300"] {
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+html.dark [class*="border-amber-100"],
+html.dark [class*="border-amber-200"],
+html.dark [class*="border-amber-300"] {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.dark [class*="border-rose-100"],
+html.dark [class*="border-rose-200"],
+html.dark [class*="border-rose-300"],
+html.dark [class*="border-red-100"],
+html.dark [class*="border-red-200"] {
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+html.dark [class*="border-blue-100"],
+html.dark [class*="border-blue-200"] {
+  border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+html.dark [class*="border-purple-100"],
+html.dark [class*="border-purple-200"],
+html.dark [class*="border-violet-100"],
+html.dark [class*="border-violet-200"] {
+  border-color: rgba(168, 85, 247, 0.3) !important;
+}
+
+html.dark [class*="border-pink-100"],
+html.dark [class*="border-pink-200"] {
+  border-color: rgba(236, 72, 153, 0.35) !important;
+}
+
+/* ========================================================================= */
+/* CONTRASTE ADEQUADO DE TEXTOS COLORIDOS NO MODO ESCURO                     */
+/* ========================================================================= */
+html.dark .text-primary-600,
+html.dark .text-primary-700,
+html.dark .text-primary-800,
+html.dark .text-primary-900 {
+  color: #ff5c5c !important;
+}
+
+html.dark .text-indigo-600,
+html.dark .text-indigo-700,
+html.dark .text-indigo-800,
+html.dark .text-indigo-900 {
+  color: #a5b4fc !important;
+}
+
+html.dark .text-emerald-600,
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #fde047 !important;
+}
+
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900,
+html.dark .text-red-600,
+html.dark .text-red-700 {
+  color: #fca5a5 !important;
+}
+
+html.dark .text-blue-600,
+html.dark .text-blue-700,
+html.dark .text-blue-800,
+html.dark .text-blue-900 {
+  color: #93c5fd !important;
+}
+
+html.dark .text-purple-600,
+html.dark .text-purple-700,
+html.dark .text-purple-800,
+html.dark .text-violet-600,
+html.dark .text-violet-700,
+html.dark .text-violet-800 {
+  color: #d8b4fe !important;
+}
+
+html.dark .text-pink-600,
+html.dark .text-pink-700 {
+  color: #f472b6 !important;
+}
+
+/* ========================================================================= */
+/* CORREÇÃO DO EFEITO HOVER (ELIMINA FLASH BRANCO NO MODO ESCURO)             */
+/* ========================================================================= */
+html.dark [class*="hover:bg-slate-50"]:hover,
+html.dark [class*="hover:bg-slate-100"]:hover,
+html.dark [class*="hover:bg-gray-50"]:hover,
+html.dark [class*="hover:bg-gray-100"]:hover {
+  background-color: #1e293b !important;
+}
+
+html.dark [class*="hover:bg-slate-200"]:hover,
+html.dark [class*="hover:bg-gray-200"]:hover {
+  background-color: #334155 !important;
+}
+
+html.dark [class*="hover:bg-white"]:hover {
+  background-color: #1e293b !important;
+}
+
+html.dark [class*="hover:bg-primary-50"]:hover,
+html.dark [class*="hover:bg-primary-100"]:hover {
+  background-color: rgba(128, 0, 32, 0.32) !important;
+}
+
+html.dark [class*="hover:bg-indigo-50"]:hover,
+html.dark [class*="hover:bg-indigo-100"]:hover {
+  background-color: rgba(99, 102, 241, 0.25) !important;
+}
+
+html.dark [class*="hover:bg-emerald-50"]:hover,
+html.dark [class*="hover:bg-emerald-100"]:hover {
+  background-color: rgba(16, 185, 129, 0.25) !important;
+}
+
+html.dark [class*="hover:bg-amber-50"]:hover,
+html.dark [class*="hover:bg-amber-100"]:hover {
+  background-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+html.dark [class*="hover:bg-rose-50"]:hover,
+html.dark [class*="hover:bg-rose-100"]:hover {
+  background-color: rgba(244, 63, 94, 0.25) !important;
+}
+
+html.dark tr:hover {
+  background-color: rgba(30, 41, 59, 0.5) !important;
+}
+
+html.dark [class*="hover:border-slate-300"]:hover {
+  border-color: #475569 !important;
+}
+
+/* ========================================================================= */
+/* SCROLLBAR REFINADA E SELEÇÃO NO MODO ESCURO                               */
+/* ========================================================================= */
+html.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #020617;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+html.dark ::selection {
+  background-color: #800020;
+  color: #ffffff;
+}
+
+/* 3D Flip Card Styles for Module 4 Flashcards */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Print Styles for Module 3 Student Performance Reports */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+}
+
+@media screen {
+  .print-only {
+    display: none;
+  }
+}
+
+/* ========================================================================= */
+/* TÍTULO DA MARCA EDUCATRON (VIBRANTE E BRILHANTE NO MODO ESCURO)           */
+/* ========================================================================= */
+.educatron-brand-title {
+  color: #800020;
+}
+
+html.dark .educatron-brand-title {
+  color: #ff1f3d !important;
+  text-shadow: 0 0 16px rgba(255, 31, 61, 0.75), 0 0 3px rgba(255, 31, 61, 0.95);
+  letter-spacing: -0.02em;
+}
+
+/* ========================================================================= */
+/* UTILITÁRIOS TECNOLÓGICOS FLUIDOS E LEVES                                  */
+/* ========================================================================= */
+.tech-glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+html.dark .tech-glass {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tech-card {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+.tech-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Scrollbar fluida e refinada em modo claro e escuro */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* ========================================================================= */
+/* PALETA OFICIAL CETI GOV. ALBERTO TAVARES SILVA                            */
+/* Azul (#2563EB), Amarelo (#EAB308), Vermelho (#DC2626), Verde (#16A34A)    */
+/* ========================================================================= */
+:root {
+  --color-ceti-blue: #2563eb;
+  --color-ceti-yellow: #eab308;
+  --color-ceti-red: #dc2626;
+  --color-ceti-green: #16a34a;
+}
+
+.bg-ceti-blue { background-color: #2563eb; }
+.bg-ceti-yellow { background-color: #eab308; }
+.bg-ceti-red { background-color: #dc2626; }
+.bg-ceti-green { background-color: #16a34a; }
+
+.text-ceti-blue { color: #2563eb; }
+.text-ceti-yellow { color: #eab308; }
+.text-ceti-red { color: #dc2626; }
+.text-ceti-green { color: #16a34a; }
+
+.border-ceti-blue { border-color: #2563eb; }
+.border-ceti-yellow { border-color: #eab308; }
+.border-ceti-red { border-color: #dc2626; }
+.border-ceti-green { border-color: #16a34a; }
+
+.ceti-quad-gradient {
+  background: linear-gradient(135deg, #2563eb 0%, #eab308 35%, #dc2626 70%, #16a34a 100%);
+}
