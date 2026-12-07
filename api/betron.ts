@@ -2,11 +2,11 @@ import crypto from 'crypto';
 import { GoogleGenAI, Type } from '@google/genai';
 
 const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
-const CONFIGURED_MODELS = [PRIMARY_MODEL, 'gemini-3.5-flash', 'gemini-3-flash-preview'] as const;
+const CONFIGURED_MODELS = [PRIMARY_MODEL, 'gemini-3-flash-preview'] as const;
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 
-function createAiClient(apiKey: string, timeoutMs = 45000) {
+function createAiClient(apiKey: string, timeoutMs = 22000) {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
@@ -165,7 +165,7 @@ async function generateWithFallback(
   const retired = new Set<string>();
   let lastError: any = null;
 
-  for (let round = 1; round <= 3; round++) {
+  for (let round = 1; round <= 2; round++) {
     const active = CONFIGURED_MODELS.filter((m) => !retired.has(m));
     for (const model of active) {
       const cfg: Record<string, any> = { ...baseConfig };
@@ -185,8 +185,8 @@ async function generateWithFallback(
         throw err;
       }
     }
-    if (round < 3 && active.length > 0 && isTransientGeminiError(lastError)) {
-      await delayMs(round * 1500);
+    if (round < 2 && active.length > 0 && isTransientGeminiError(lastError)) {
+      await delayMs(600);
     } else {
       break;
     }
