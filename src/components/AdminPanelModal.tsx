@@ -206,12 +206,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   onDataChanged
 }) => {
   // Autenticação administrativa em memória (nunca salva token no localStorage)
-  const [adminToken, setAdminToken] = useState<string | null>(() => {
-    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('educatron_admin_auth') === 'true') {
-      return 'local_client_admin_token';
-    }
-    return null;
-  });
+  const [adminToken, setAdminToken] = useState<string | null>(null);
   const [authChecking, setAuthChecking] = useState(false);
   const [requiresSetup, setRequiresSetup] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
@@ -570,6 +565,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   if (!isOpen) return null;
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
+  useEffect(() => { if (!isOpen) { setAdminToken(null); setPasswordInput(""); setAuthError(null); } }, [isOpen]);
     e.preventDefault();
     e.stopPropagation();
     if (authSubmitting) return;
@@ -595,7 +591,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     // Autenticação imediata se a senha bater, sem depender de rede
     if (cleanPassword === expectedPass) {
       setAdminToken('local_client_admin_token');
-      sessionStorage.setItem('educatron_admin_auth', 'true');
       setRequiresSetup(false);
       setPasswordInput('');
       setConfirmPasswordInput('');
@@ -623,7 +618,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       const data = await res.json().catch(() => ({}));
       if (res.ok && (data.success === true || data.ok === true || Boolean(data.token))) {
         setAdminToken(data.token || 'local_client_admin_token');
-        sessionStorage.setItem('educatron_admin_auth', 'true');
         setRequiresSetup(false);
         setPasswordInput('');
         setConfirmPasswordInput('');

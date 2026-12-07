@@ -1139,13 +1139,6 @@ export const App: React.FC = () => {
         onNavigate={handleProtectedNavigate}
       />
 
-      {/* Painel do Administrador (Discreto e Protegido por Senha) */}
-      <AdminPanelModal
-        isOpen={isAdminModalOpen}
-        onClose={() => setIsAdminModalOpen(false)}
-        onDataChanged={() => void handleAdminDataChanged()}
-      />
-
       {/* Rodapé do Sistema */}
       <footer className="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 sm:py-8 mt-8 sm:mt-12 text-slate-500 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-center sm:text-left">
@@ -1180,15 +1173,6 @@ export const App: React.FC = () => {
                 <BetronRestoreButton onClick={() => handleBetronHiddenChange(false)} />
               </>
             )}
-            <span className="hidden sm:inline">•</span>
-            <button
-              type="button"
-              onClick={() => setIsAdminModalOpen(true)}
-              className="hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1 text-slate-400 font-medium transition-colors cursor-pointer py-1"
-            >
-              <Shield className="w-3 h-3" />
-              <span>Administração</span>
-            </button>
           </div>
         </div>
       </footer>
