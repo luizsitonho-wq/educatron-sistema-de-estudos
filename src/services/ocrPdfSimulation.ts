@@ -143,7 +143,7 @@ export async function generateCustomModule1Exam({
 
   const clientTimeoutMs =
     typeof questionCount === 'number'
-      ? Math.min(195000, 65000 + questionCount * 3500)
+      ? Math.min(1130000, 65000 + questionCount * 3500)
       : 100000;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), clientTimeoutMs);
@@ -284,7 +284,7 @@ export async function simulateProcessDocument({
       : `Gere ${targetCount} questões objetivas no padrão ENEM de ${summaryData.subject} sobre "${summaryData.topic}" utilizando os conceitos do resumo abaixo:`;
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 95000);
+    const timeoutId = setTimeout(() => controller.abort(), 130000);
     try {
       const res = await fetch('/api/betron', {
         method: 'POST',
