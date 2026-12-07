@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { GoogleGenAI, Type } from '@google/genai';
 
 const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
-const CONFIGURED_MODELS = [PRIMARY_MODEL, 'gemini-4-hydrogen'] as const;
+const CONFIGURED_MODELS = [PRIMARY_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite'] as const;
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 
@@ -165,7 +165,7 @@ async function generateWithFallback(
   const retired = new Set<string>();
   let lastError: any = null;
 
-  for (let round = 1; round <= 2; round++) {
+  for (let round = 1; round <= 3; round++) {
     const active = CONFIGURED_MODELS.filter((m) => !retired.has(m));
     for (const model of active) {
       const cfg: Record<string, any> = { ...baseConfig };
@@ -185,8 +185,8 @@ async function generateWithFallback(
         throw err;
       }
     }
-    if (round < 2 && active.length > 0 && isTransientGeminiError(lastError)) {
-      await delayMs(900);
+    if (round < 3 && active.length > 0 && isTransientGeminiError(lastError)) {
+      await delayMs(round * 1500);
     } else {
       break;
     }
