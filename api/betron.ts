@@ -165,7 +165,7 @@ async function generateWithFallback(
   const retired = new Set<string>();
   let lastError: any = null;
 
-  for (let round = 1; round <= 2; round++) {
+  for (let round = 1; round <= 3; round++) {
     const active = CONFIGURED_MODELS.filter((m) => !retired.has(m));
     for (const model of active) {
       const cfg: Record<string, any> = { ...baseConfig };
@@ -185,8 +185,8 @@ async function generateWithFallback(
         throw err;
       }
     }
-    if (round < 2 && active.length > 0 && isTransientGeminiError(lastError)) {
-      await delayMs(600);
+    if (round < 3 && active.length > 0 && isTransientGeminiError(lastError)) {
+      await delayMs(round * 1500);
     } else {
       break;
     }
