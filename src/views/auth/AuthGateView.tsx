@@ -28,6 +28,7 @@ import {
 } from '../../services/databaseService';
 import { ThemeToggle } from '../../context/ThemeContext';
 import { CetiBrandMark, CetiColorBar } from '../../components/CetiBrandMark';
+import { PWAInstallButton } from '../../components/PWAInstallButton';
 
 interface AuthGateViewProps {
   onStudentLoginSuccess: (session: StudentSession, profileUpdates?: Partial<UserProfile>) => void;
@@ -125,12 +126,13 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5">
+          <PWAInstallButton isAuthorized={true} compact />
           <ThemeToggle showLabel={false} />
         </div>
       </header>
 
       {/* Conteúdo Principal */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12 z-10 flex flex-col justify-center">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-10 lg:py-12 z-10 flex flex-col justify-center">
         {systemConfig.modo_manutencao && (
           <div className="mb-5 p-4 rounded-2xl bg-rose-50/90 dark:bg-rose-950/35 border border-rose-300/80 dark:border-rose-700/60 flex items-start gap-3">
             <div className="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
@@ -166,7 +168,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
         )}
 
         {/* Faixa Superior */}
-        <div className="mb-6 lg:mb-8 bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 sm:p-5">
+        <div className="hidden sm:block mb-6 lg:mb-8 bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 sm:p-5">
           <CetiColorBar height="h-1" className="mb-3.5 opacity-90" />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-3">
@@ -185,9 +187,9 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 xl:gap-12 items-center">
           {/* Coluna Esquerda: Orientações */}
-          <div className="lg:col-span-5 space-y-5">
+          <div className="order-2 lg:order-1 lg:col-span-5 space-y-3.5 sm:space-y-5">
             <div className="space-y-2.5">
               <div className="text-xs font-semibold text-primary-600 dark:text-primary-400 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -230,7 +232,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
           </div>
 
           {/* Coluna Direita: Login em Etapa Única (E-mail + Senha) */}
-          <div className="lg:col-span-7">
+          <div className="order-1 lg:order-2 lg:col-span-7">
             <form
               onSubmit={handleLoginSubmit}
               className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 sm:p-7 shadow-xs text-slate-900 dark:text-white space-y-5"
@@ -276,7 +278,6 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                       if (blockedAccess) setBlockedAccess(false);
                     }}
                     placeholder="seuemail@exemplo.com"
-                    autoFocus
                     className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition-all"
                   />
                 </div>
@@ -314,7 +315,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
               <button
                 type="submit"
                 disabled={isLoggingIn}
-                className="w-full py-3 px-4 rounded-xl bg-primary-600 hover:bg-primary-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+                className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-primary-600 hover:bg-primary-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
               >
                 {isLoggingIn ? (
                   <>

@@ -1687,8 +1687,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      <div className="w-full max-w-6xl bg-white dark:bg-slate-900 border border-[#800020]/25 dark:border-[#ff5c5c]/25 rounded-2xl shadow-2xl overflow-hidden my-auto">
+    <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto">
+      <div className="w-full max-w-6xl min-h-[100dvh] sm:min-h-0 sm:max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 border-0 sm:border border-[#800020]/25 dark:border-[#ff5c5c]/25 rounded-none sm:rounded-2xl shadow-2xl overflow-y-auto my-auto">
         {/* Cabeçalho do Painel ADM */}
         <div className="px-5 py-4 border-b border-[#800020]/15 dark:border-[#ff5c5c]/20 flex items-center justify-between bg-gradient-to-r from-rose-50/90 via-white to-slate-50 dark:from-[#26000a] dark:via-slate-950 dark:to-slate-900">
           <div className="flex items-center gap-2.5 min-w-0">
