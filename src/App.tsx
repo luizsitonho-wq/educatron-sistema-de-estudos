@@ -1140,7 +1140,7 @@ export const App: React.FC = () => {
       />
 
       {/* Rodapé do Sistema */}
-      <footer className="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 sm:py-8 mt-8 sm:mt-12 text-slate-500 text-xs">
+      <footer className="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 pt-6 pb-24 md:pb-6 sm:pt-8 pb-24 md:pb-8 mt-8 sm:mt-12 text-slate-500 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-center sm:text-left">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
             <CetiBrandMark size="xs" />
