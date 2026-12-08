@@ -198,8 +198,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               const Icon = item.icon;
               const isActive = item.matchTabs.includes(activeTab);
 
-  return (
-    <>
+              return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
@@ -327,8 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               const Icon = item.icon;
               const isActive = item.matchTabs.includes(activeTab);
 
-  return (
-    <>
+              return (
                 <button
                   key={item.id}
                   type="button"
@@ -408,8 +406,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
       )}
+      <nav aria-label="Navegação principal mobile" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-800 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div className="grid grid-cols-5 h-16 px-1">
+          {[{id:"home" as ActiveTab,label:"Início",icon:Home},{id:"summaries" as ActiveTab,label:"Resumos",icon:BookOpen},{id:"exam" as ActiveTab,label:"Simulados",icon:CheckSquare},{id:"essays" as ActiveTab,label:"Redação",icon:PenTool}].map((tab)=>{const Icon=tab.icon;const active=activeTab===tab.id;return(<button key={tab.id} type="button" onClick={()=>{setMobileMenuOpen(false);setActiveTab(tab.id);}} className={`flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-colors cursor-pointer ${active?"text-[#800020] dark:text-[#ff4d6d]":"text-slate-500 dark:text-slate-400"}`}><div className={`p-1.5 rounded-xl ${active?"bg-rose-50 dark:bg-rose-950/50":""}`}><Icon className="w-5 h-5"/></div><span className="truncate max-w-[64px]">{tab.label}</span></button>);})}
+          <button type="button" onClick={()=>setMobileMenuOpen((prev)=>!prev)} className={`flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-colors cursor-pointer ${mobileMenuOpen||!["home","summaries","exam","essays"].includes(activeTab)?"text-[#800020] dark:text-[#ff4d6d]":"text-slate-500 dark:text-slate-400"}`}><div className={`p-1.5 rounded-xl ${mobileMenuOpen?"bg-rose-50 dark:bg-rose-950/50":""}`}><MoreHorizontal className="w-5 h-5"/></div><span>Mais</span></button>
+        </div>
+      </nav>
     </header>
-
       <nav aria-label="Navegação principal mobile" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-800 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
         <div className="grid grid-cols-5 h-16 px-1">
           {[{id:"home" as ActiveTab,label:"Início",icon:Home},{id:"summaries" as ActiveTab,label:"Resumos",icon:BookOpen},{id:"exam" as ActiveTab,label:"Simulados",icon:CheckSquare},{id:"essays" as ActiveTab,label:"Redação",icon:PenTool}].map((tab)=>{const Icon=tab.icon;const active=activeTab===tab.id;return(<button key={tab.id} type="button" onClick={()=>{setMobileMenuOpen(false);setActiveTab(tab.id);}} className={`flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-colors cursor-pointer ${active?"text-[#800020] dark:text-[#ff4d6d]":"text-slate-500 dark:text-slate-400"}`}><div className={`p-1.5 rounded-xl ${active?"bg-rose-50 dark:bg-rose-950/50":""}`}><Icon className="w-5 h-5"/></div><span className="truncate max-w-[64px]">{tab.label}</span></button>);})}
