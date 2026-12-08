@@ -203,7 +203,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 min-h-[152px] flex flex-col justify-center space-y-2.5">
               <div className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-primary-600 dark:text-primary-400" />
                 <span>Não possui e-mail e senha ainda?</span>
@@ -218,7 +218,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
               )}
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800 flex items-start gap-3 text-xs text-slate-600 dark:text-slate-400">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 min-h-[152px] flex items-start gap-3 text-xs text-slate-600 dark:text-slate-400">
               <HardDrive className="w-4 h-4 text-primary-600 dark:text-primary-400 shrink-0 mt-0.5" />
               <div className="space-y-1 leading-relaxed">
                 <div className="font-semibold text-slate-800 dark:text-slate-200">
@@ -335,13 +335,13 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
       </main>
 
       {/* Rodapé Discreto com Link para Administração */}
-      <footer className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-slate-200 dark:border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 z-10">
+      <footer className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-4 border-t border-slate-200 dark:border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-2 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 z-10">
         <div className="flex items-center gap-2">
           <CetiBrandMark size="xs" />
           <span>{systemName} · {systemSubtitle}</span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-4 gap-y-0.5">
           <span>{footerTags}</span>
           <span>•</span>
           <button
