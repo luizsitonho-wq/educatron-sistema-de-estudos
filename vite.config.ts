@@ -17,7 +17,7 @@ export default defineConfig(() => {
           name: 'EducaTron - Sistema de Estudos',
           short_name: 'EducaTron',
           description:
-            'Sistema de Estudos do CETI Governador Alberto Tavares Silva com correção de redações, conversão de simulados, flashcards e armazenamento local.',
+            'EducaTron - Sistema de Estudos com correção de redações pelo Betron no padrão ENEM, simulados, flashcards e armazenamento local.',
           theme_color: '#800020',
           background_color: '#ffffff',
           display: 'standalone',
@@ -25,19 +25,19 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: '/pwa-192x192.png?v=2',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any'
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/pwa-512x512.png?v=2',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any'
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: '/pwa-maskable-512x512.png?v=2',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable'
