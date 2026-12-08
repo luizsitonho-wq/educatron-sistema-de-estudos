@@ -2715,15 +2715,21 @@ export const databaseService = {
     const sb = getSupabase();
     if (sb) {
       try {
-        const { data } = await sb.from('progresso_alunos').select('*');
-        if (Array.isArray(data)) {
-          const sbMap: Record<string, StudentProgressRecord> = {};
+        const { data } = await sb.from("progresso_alunos").select("*");
+        const rawMap: Record<string, any> = {};
+        if (Array.isArray(data) && data.length > 0) {
           for (const row of data as StudentProgressRecord[]) {
             const email = normalizeDbEmail(row.email);
-            if (email) sbMap[email] = { ...row, email };
+            if (email) rawMap[email] = { ...row, email };
           }
-          progressMap = sbMap;
+        } else {
+          const fetched = await Promise.all(users.map((u) => this.getStudentProgress(u.email)));
+          for (const rec of fetched) {
+            if (rec?.email) rawMap[normalizeDbEmail(rec.email)] = rec;
+          }
         }
+        const normalizedMap = normalizeCentralDatabase({ progresso_alunos: rawMap }).progresso_alunos;
+        progressMap = { ...progressMap, ...normalizedMap };
       } catch {
         // fallback local
       }
