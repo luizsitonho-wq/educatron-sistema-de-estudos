@@ -562,10 +562,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     };
   }, [isOpen, adminToken, loadAllAdminData]);
 
+  useEffect(() => { if (!isOpen) { setAdminToken(null); setPasswordInput(""); setAuthError(null); } }, [isOpen]);
   if (!isOpen) return null;
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
-  useEffect(() => { if (!isOpen) { setAdminToken(null); setPasswordInput(""); setAuthError(null); } }, [isOpen]);
     e.preventDefault();
     e.stopPropagation();
     if (authSubmitting) return;
