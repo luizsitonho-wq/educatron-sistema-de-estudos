@@ -1823,7 +1823,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         ) : (
           <div className="flex flex-col max-h-[84vh]">
             {/* Barra de Navegação das 7 Abas Organizadas */}
-            <div className="px-4 pt-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto bg-slate-50/60 dark:bg-slate-950/30">
+            <div className="px-4 pt-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-slate-50/60 dark:bg-slate-950/30">
               {adminTabs.map((t) => {
                 const TabIcon = t.icon;
                 const isActive = activeTab === t.id;
@@ -1852,7 +1852,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             </div>
 
             {/* Corpo Rolável */}
-            <div className="p-4 sm:p-5 overflow-y-auto space-y-5">
+            <div className="p-4 sm:p-5 overflow-y-auto overflow-x-hidden space-y-5">
               {panelFeedback && (
                 <div
                   className={`p-3 rounded-xl text-xs flex items-center justify-between gap-2 border ${
@@ -2772,7 +2772,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       })}
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
                       <input
                         type="text"
                         value={newGeneralSubjectText}
@@ -2784,7 +2784,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           }
                         }}
                         placeholder="Nome da nova matéria geral (ex: Educação Física, Artes, Espanhol)..."
-                        className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                        className="w-full min-w-0 flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
                       />
                       <button
                         type="button"
@@ -2792,7 +2792,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         className="px-3.5 py-2 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>Adicionar Matéria</span>
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Adicionar Matéria</span>
                       </button>
                     </div>
                   </div>
@@ -2920,7 +2921,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         })}
                       </div>
 
-                      <div className="flex gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="text"
                           value={newCourseText}
@@ -2932,15 +2933,16 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             }
                           }}
                           placeholder="Nome do novo curso técnico..."
-                          className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                          className="w-full min-w-0 flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
                         />
                         <button
                           type="button"
                           onClick={handleAddCourse}
-                          className="px-3.5 py-2 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                          className="px-3.5 py-2 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold w-full sm:w-auto flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                         >
                           <Plus className="w-3.5 h-3.5" />
-                          <span>Adicionar Curso</span>
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Adicionar Curso</span>
                         </button>
                       </div>
                     </div>
@@ -3125,7 +3127,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             </div>
                           )}
 
-                          <div className="flex gap-2">
+                          <div className="flex flex-col sm:flex-row gap-2">
                             <input
                               type="text"
                               value={newCourseSubjectText}
@@ -3137,16 +3139,17 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                                 }
                               }}
                               placeholder={`Adicionar matéria específica para ${selectedCourseForSubjects}...`}
-                              className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                              className="w-full min-w-0 flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
                             />
                             <button
                               type="button"
                               onClick={handleAddCourseSubject}
                               style={{ backgroundColor: activeCourseColor }}
-                              className="px-3.5 py-2 rounded-xl hover:opacity-90 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0 shadow-2xs"
+                              className="px-3.5 py-2 rounded-xl hover:opacity-90 text-white text-xs font-bold w-full sm:w-auto flex items-center justify-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
                             >
                               <Plus className="w-3.5 h-3.5" />
-                              <span>Adicionar ao Curso</span>
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>Adicionar ao Curso</span>
                             </button>
                           </div>
                         </div>
@@ -3154,11 +3157,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     })()}
                   </div>
 
-                  <div className="flex justify-end pt-1">
+                  <div className="flex flex-col sm:flex-row sm:justify-end pt-2">
                     <button
                       type="submit"
                       disabled={configSaving}
-                      className="px-5 py-2.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] disabled:opacity-60 text-white font-extrabold text-xs flex items-center gap-2 cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] disabled:opacity-60 text-white font-extrabold text-xs w-full sm:w-auto flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {configSaving ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -3539,7 +3542,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     <button
                       type="submit"
                       disabled={configSaving}
-                      className="px-5 py-2.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] disabled:opacity-60 text-white font-extrabold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
+                      className="px-5 py-2.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] disabled:opacity-60 text-white font-extrabold text-xs w-full sm:w-auto flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                     >
                       {configSaving ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -3667,7 +3670,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           </span>
                         ))}
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="text"
                           value={newSerieText}
@@ -3726,7 +3729,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           </span>
                         ))}
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="text"
                           value={newTurnoText}
@@ -3877,7 +3880,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     <button
                       type="submit"
                       disabled={configSaving}
-                      className="px-5 py-2.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] disabled:opacity-60 text-white font-extrabold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
+                      className="px-5 py-2.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] disabled:opacity-60 text-white font-extrabold text-xs w-full sm:w-auto flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                     >
                       {configSaving ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -4154,7 +4157,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       <button
                         type="submit"
                         disabled={configSaving}
-                        className="px-5 py-2.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] disabled:opacity-60 text-white font-extrabold text-xs flex items-center gap-2 cursor-pointer"
+                        className="px-5 py-2.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] disabled:opacity-60 text-white font-extrabold text-xs w-full sm:w-auto flex items-center justify-center gap-2 cursor-pointer"
                       >
                         {configSaving ? (
                           <Loader2 className="w-4 h-4 animate-spin" />

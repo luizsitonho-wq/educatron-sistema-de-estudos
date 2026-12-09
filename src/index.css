@@ -657,3 +657,12 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Oculta barra de rolagem horizontal mantendo o deslize por toque */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
