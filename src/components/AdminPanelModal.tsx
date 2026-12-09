@@ -2789,10 +2789,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       <button
                         type="button"
                         onClick={handleAddGeneralSubject}
-                        className="px-3.5 py-2 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                        className="px-3.5 py-2 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold w-full sm:w-auto flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                            <Plus className="w-3.5 h-3.5" />
                             <span>Adicionar Matéria</span>
                       </button>
                     </div>
@@ -2941,7 +2940,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           className="px-3.5 py-2 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold w-full sm:w-auto flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                         >
                           <Plus className="w-3.5 h-3.5" />
-                            <Plus className="w-3.5 h-3.5" />
                             <span>Adicionar Curso</span>
                         </button>
                       </div>
@@ -3148,7 +3146,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                               className="px-3.5 py-2 rounded-xl hover:opacity-90 text-white text-xs font-bold w-full sm:w-auto flex items-center justify-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
                             >
                               <Plus className="w-3.5 h-3.5" />
-                                <Plus className="w-3.5 h-3.5" />
                                 <span>Adicionar ao Curso</span>
                             </button>
                           </div>
@@ -3686,7 +3683,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             }
                           }}
                           placeholder="Nova série (ex: 3º Ano B)..."
-                          className="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                          className="w-full min-w-0 flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
                         />
                         <button
                           type="button"
@@ -3697,9 +3694,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             }
                             setNewSerieText('');
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold cursor-pointer"
+                            className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                         >
-                          <Plus className="w-3.5 h-3.5" />
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Adicionar Série</span>
                         </button>
                       </div>
                     </div>
@@ -3745,7 +3743,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             }
                           }}
                           placeholder="Novo turno (ex: Semipresencial)..."
-                          className="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
+                          className="w-full min-w-0 flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white"
                         />
                         <button
                           type="button"
@@ -3756,9 +3754,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             }
                             setNewTurnoText('');
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold cursor-pointer"
+                            className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-[#800020] hover:bg-[#9a0026] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                         >
-                          <Plus className="w-3.5 h-3.5" />
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Adicionar Turno</span>
                         </button>
                       </div>
                     </div>
