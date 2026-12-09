@@ -1853,7 +1853,11 @@ export const databaseService = {
     }
 
     if (db.progresso_alunos[email]) {
-      return db.progresso_alunos[email];
+      const localExisting = db.progresso_alunos[email];
+      if (sb) {
+        await sb.from('progresso_alunos').upsert(localExisting, { onConflict: 'email' });
+      }
+      return localExisting;
     }
 
     const empty = createEmptyStudentProgressRecord(email);
@@ -1916,7 +1920,8 @@ export const databaseService = {
     const sb = getSupabase();
     if (sb) {
       try {
-        await sb.from('progresso_alunos').upsert(nextRecord, { onConflict: 'email' });
+        const { error } = await sb.from('progresso_alunos').upsert(nextRecord, { onConflict: 'email' });
+        if (error) console.error("[EducaTron] Falha ao sincronizar progresso:", error.message);
       } catch {
         // Mantém backup local intacto
       }

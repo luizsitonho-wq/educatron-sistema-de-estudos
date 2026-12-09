@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS public.progresso_alunos (
   historico_simulados JSONB NOT NULL DEFAULT '[]'::jsonb,
   historico_atividades JSONB NOT NULL DEFAULT '{}'::jsonb,
   historico_redacoes JSONB NOT NULL DEFAULT '[]'::jsonb,
+  historico_correcoes_foto JSONB NOT NULL DEFAULT '[]'::jsonb,
   resumos_salvos JSONB NOT NULL DEFAULT '[]'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
