@@ -1843,12 +1843,23 @@ export const databaseService = {
         .eq('email', email)
         .maybeSingle();
       if (data) {
-        const record = normalizeCentralDatabase({
+        const remoteRecord = normalizeCentralDatabase({
           progresso_alunos: { [email]: data }
         }).progresso_alunos[email];
-        db.progresso_alunos[email] = record;
+        const localRecord = db.progresso_alunos[email];
+        const localHasMore =
+          localRecord &&
+          ((localRecord.xp_total || 0) > (remoteRecord.xp_total || 0) ||
+            (localRecord.ofensiva || 0) > (remoteRecord.ofensiva || 0) ||
+            (localRecord.historico_simulados?.length || 0) > (remoteRecord.historico_simulados?.length || 0) ||
+            (localRecord.historico_redacoes?.length || 0) > (remoteRecord.historico_redacoes?.length || 0));
+        if (localHasMore) {
+          await sb.from('progresso_alunos').upsert(localRecord, { onConflict: 'email' });
+          return localRecord;
+        }
+        db.progresso_alunos[email] = remoteRecord;
         persistCentralDatabaseSync(db);
-        return record;
+        return remoteRecord;
       }
     }
 
