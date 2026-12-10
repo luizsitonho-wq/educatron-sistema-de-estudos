@@ -169,9 +169,7 @@ async function generateWithFallback(
     const active = CONFIGURED_MODELS.filter((m) => !retired.has(m));
     for (const model of active) {
       const cfg: Record<string, any> = { ...baseConfig };
-      if (!cfg.thinkingConfig) {
-        cfg.thinkingConfig = { thinkingBudget: 0 };
-      }
+      delete cfg.thinkingConfig;
       try {
         return await ai.models.generateContent({
           model,
