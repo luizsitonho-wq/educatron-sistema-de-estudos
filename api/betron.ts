@@ -658,14 +658,14 @@ export default async function handler(req: any, res: any) {
         const name = String(img?.name || `Foto_${idx + 1}`).trim();
         names.push(name);
         parts.push({ text: `[FOTO ${idx + 1}: ${name}]` });
+        const detectedMime = clean.startsWith('/9j/') ? 'image/jpeg' : clean.startsWith('iVBOR') ? 'image/png' : clean.startsWith('UklGR') ? 'image/webp' : normalizeInlineImageMime(String(img?.mimeType || ''));
+        parts.push({ text: `[FOTO ${idx + 1}: ${name}]` });
         parts.push({
           inlineData: {
-            mimeType: normalizeInlineImageMime(String(img?.mimeType || '')),
+            mimeType: detectedMime,
             data: clean
           }
         });
-      });
-    }
 
     if (parts.length === 0) {
       return res.status(400).json({ ok: false, error: 'Nenhum anexo válido recebido neste lote.' });
@@ -682,8 +682,7 @@ Mesmo que alguma imagem tenha pouco texto, extraia tudo o que estiver legível n
       for (let attempt = 1; attempt <= 2; attempt++) {
         const response: any = await generateWithFallback(ai, userContent, {
           temperature: 0.1,
-          maxOutputTokens: 8192,
-          thinkingConfig: { thinkingBudget: 0 }
+          maxOutputTokens: 8192
         });
         const cand = response?.candidates?.[0];
         lastFinishReason = String(cand?.finishReason || '');
