@@ -1,12 +1,12 @@
 import crypto from 'crypto';
 import { GoogleGenAI, Type } from '@google/genai';
 
-const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
-const CONFIGURED_MODELS = [PRIMARY_MODEL, 'gemini-3-flash-preview'] as const;
+const PRIMARY_MODEL = 'gemini-2.5-flash';
+const CONFIGURED_MODELS = [PRIMARY_MODEL, 'gemini-2.5-flash-lite'] as const;
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 
-function createAiClient(apiKey: string, timeoutMs = 26000) {
+function createAiClient(apiKey: string, timeoutMs = 8500) {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
@@ -169,7 +169,9 @@ async function generateWithFallback(
     const active = CONFIGURED_MODELS.filter((m) => !retired.has(m));
     for (const model of active) {
       const cfg: Record<string, any> = { ...baseConfig };
-      delete cfg.thinkingConfig;
+      if (!cfg.thinkingConfig) {
+        cfg.thinkingConfig = { thinkingBudget: 0 };
+      }
       try {
         return await ai.models.generateContent({
           model,
