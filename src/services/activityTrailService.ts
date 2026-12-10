@@ -503,10 +503,6 @@ export async function generateBetronActivityTrail(params: {
     }
   }
 
-  const targetLessonCount = 3;
-  const compactMaterial = (rawMaterial || cleanMaterial).slice(0, 7500);
-  const stageFocuses = [
-    "Bloco 1: Fundamentos, conceitos centrais e definições essenciais do resumo",
   const fullText = (rawMaterial || cleanMaterial || "").trim();
   const rawChunks = fullText
     .split(/\n{2,}|(?=^#{1,3}\s)|(?=^\d+[\.)]\s)|(?=^[-*•]\s)/m)
