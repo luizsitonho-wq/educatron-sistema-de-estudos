@@ -506,49 +506,97 @@ export async function generateBetronActivityTrail(params: {
     }
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 85000);
-  try {
-    const response = await fetch('/api/betron', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'trail',
-        topic: cleanTopic,
-        subject: resolvedSubject,
-        autoDetectSubject: detection.wasAutoDetected,
-        materialText: (rawMaterial || cleanMaterial).slice(0, 20000),
-        lessonCount: 3
-      }),
-      signal: controller.signal
-    });
-    clearTimeout(timer);
+  const targetLessonCount = 3;
+  const collectedLessons: any[] = [];
+  let trailMeta: { title?: string; subject?: string; description?: string } = {};
+  const compactMaterial = (rawMaterial || cleanMaterial).slice(0, 7500);
 
-    const data = await response.json().catch(() => null);
-    if (!response.ok || !data?.ok) {
-      const errMsg = String(
-        data?.error || data?.details || `Não foi possível gerar a trilha de atividades (HTTP ${response.status}).`
-      );
-      throw new Error(errMsg);
-    }
+  for (let lessonIdx = 0; lessonIdx < targetLessonCount; lessonIdx++) {
+    const progressPct = 25 + Math.round(((lessonIdx + 1) / targetLessonCount) * 65);
+    params.onProgress?.(
+      progressPct,
+      `Gerando etapa ${lessonIdx + 1} de ${targetLessonCount} da trilha com o Betrom...`
+    );
 
-    if (!isRemoteTrailValid(data?.trail)) {
-      throw new Error('A trilha retornada estava incompleta. Tente gerar novamente.');
-    }
+    let stepSucceeded = false;
+    for (let attempt = 1; attempt <= 2 && !stepSucceeded; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      try {
+        const existingTitles = collectedLessons.map((l) => l.title).filter(Boolean);
+        const stepTopic = existingTitles.length > 0
+          ? `${cleanTopic} (Etapa ${lessonIdx + 1}: aborde aspectos diferentes de ${existingTitles.join(', ')})`
+          : cleanTopic;
 
-    params.onProgress?.(100, `Trilha de ${data.trail.subject || resolvedSubject} gerada pelo Betrom!`);
-    return {
-      trail: data.trail as ActivityTrail,
-      usedOfflineFallback: false,
-      detectedSubject: data.trail.subject || resolvedSubject
-    };
-  } catch (err: any) {
-    clearTimeout(timer);
-    if (err?.name === 'AbortError') {
-      throw new Error('O tempo limite de geração da trilha foi excedido. Tente novamente em instantes.');
+        const response = await fetch('/api/betron', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'trail',
+            topic: stepTopic,
+            subject: resolvedSubject,
+            autoDetectSubject: detection.wasAutoDetected,
+            materialText: compactMaterial,
+            lessonCount: 1
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        if ((response.status === 504 || response.status === 502) && attempt < 2) {
+          await new Promise((r) => setTimeout(r, 1200));
+          continue;
+        }
+
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data?.ok || !Array.isArray(data?.trail?.lessons) || data.trail.lessons.length === 0) {
+          const errMsg = String(
+            data?.error || data?.details || `Não foi possível gerar a trilha de atividades (HTTP ${response.status}).`
+          );
+          throw new Error(errMsg);
+        }
+
+        if (lessonIdx === 0) {
+          trailMeta = {
+            title: data.trail.title,
+            subject: data.trail.subject,
+            description: data.trail.description
+          };
+        }
+        collectedLessons.push(data.trail.lessons[0]);
+        stepSucceeded = true;
+      } catch (err: any) {
+        clearTimeout(timer);
+        if (attempt < 2 && err?.name !== 'AbortError') {
+          await new Promise((r) => setTimeout(r, 1200));
+          continue;
+        }
+        if (err?.name === 'AbortError') {
+          throw new Error('O tempo limite de geração da trilha foi excedido. Tente novamente em instantes.');
+        }
+        throw err instanceof Error
+          ? err
+          : new Error('Falha ao gerar a trilha de atividades com o Betrom. Tente novamente.');
+      }
     }
-    throw err instanceof Error
-      ? err
-      : new Error('Falha ao gerar a trilha de atividades com o Betrom. Tente novamente.');
   }
+
+  const assembledTrail: ActivityTrail = {
+    id: `betron_trail_${Date.now().toString(36)}`,
+    title: String(trailMeta.title || cleanTopic || resolvedSubject).trim(),
+    subject: String(trailMeta.subject || resolvedSubject).trim(),
+    description: String(trailMeta.description || `Trilha interativa sobre ${cleanTopic || resolvedSubject}`).trim(),
+    lessons: collectedLessons
+  };
+
+  if (!isRemoteTrailValid(assembledTrail)) {
+    throw new Error('A trilha retornada estava incompleta. Tente gerar novamente.');
+  }
+
+  params.onProgress?.(100, `Trilha de ${assembledTrail.subject || resolvedSubject} gerada pelo Betrom!`);
+  return {
+    trail: assembledTrail,
+    usedOfflineFallback: false,
+    detectedSubject: assembledTrail.subject || resolvedSubject
+  };
 }

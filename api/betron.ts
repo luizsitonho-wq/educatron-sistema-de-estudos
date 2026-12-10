@@ -969,8 +969,8 @@ Liste as URLs completas no formato https://www.youtube.com/watch?v=ID junto com 
     const { topic = '', subject = '', materialText = '', lessonCount = 3 } = data;
     const cleanTopic = String(topic || '').trim().slice(0, 220);
     const resolvedSubject = String(subject && subject !== 'AUTO' ? subject : 'Conhecimentos Gerais').trim();
-    const cleanMaterial = String(materialText || '').trim().slice(0, 25000);
-    const targetLessons = Math.max(2, Math.min(4, Number(lessonCount) || 3));
+    const cleanMaterial = String(materialText || '').trim().slice(0, 8000);
+    const targetLessons = Math.max(1, Math.min(4, Number(lessonCount) || 1));
 
     if (!cleanTopic && !cleanMaterial) {
       return res.status(400).json({ ok: false, error: 'Informe o tema ou material para gerar a trilha.' });
@@ -1057,7 +1057,8 @@ DISCIPLINA: ${resolvedSubject}
 QUANTIDADE DE LIÇÕES: ${targetLessons}
 ${cleanMaterial ? `MATERIAL DE APOIO:\n"""\n${cleanMaterial}\n"""` : ''}
 REGRAS:
-- Cada lição tem 4 exercícios distintos e autocontidos: flashcard, multipleChoice (EXATAMENTE 4 opções limpas sem A)/1.), match (4 pares distintos left/right) e discursive.
+- Cada lição tem 4 exercícios distintos, objetivos e autocontidos: flashcard, multipleChoice (EXATAMENTE 4 opções limpas sem A)/1.), match (4 pares distintos left/right) e discursive.
+- Seja direto, conciso e pedagógico nas perguntas, alternativas e explicações.
 - Nunca crie perguntas genéricas como "O que é Visão Geral?" ou "Todas as anteriores".`;
 
     try {
