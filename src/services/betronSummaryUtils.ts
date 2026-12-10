@@ -472,7 +472,7 @@ export function buildSummaryTransferFromTrail(
   const keyTopics = Array.from(keyTopicsSet).filter(Boolean).slice(0, 5);
   const examTip =
     firstExplanation ||
-    `Aplique os conceitos e respostas praticados em ${trail.topic} para resolver as 9 questões objetivas e a questão discursiva.`;
+      `Aplique os conceitos e respostas praticados em ${trail.topic} para resolver as 9 questões objetivas e a questão discursiva. OBRIGATÓRIO: entre as 9 questões objetivas, inclua exatamente 1 questão real ou fielmente adaptada de banca oficial brasileira (ex.: ENEM, FUVEST, UNICAMP, UNESP, UERJ, UFPI, UESPI, Institutos Federais/IFs ou outras bancas universitárias do Brasil) sobre o tema, iniciando o enunciado com a identificação da banca entre parênteses, ex.: (ENEM), (UFPI), (FUVEST) ou (IFPI).`;
 
   const baseSummaryText = formatSummaryAsCanonicalText({
     summaryTitle: title,
