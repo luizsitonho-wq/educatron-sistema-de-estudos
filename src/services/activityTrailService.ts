@@ -507,13 +507,50 @@ export async function generateBetronActivityTrail(params: {
   const compactMaterial = (rawMaterial || cleanMaterial).slice(0, 7500);
   const stageFocuses = [
     "Bloco 1: Fundamentos, conceitos centrais e definições essenciais do resumo",
-    "Bloco 2: Relações de causa e efeito, mecanismos e aplicações práticas do tema",
-    "Bloco 3: Aprofundamento, análise crítica e preparação estilo prova/simulado"
-  ];
+  const fullText = (rawMaterial || cleanMaterial || "").trim();
+  const rawChunks = fullText
+    .split(/\n{2,}|(?=^#{1,3}\s)|(?=^\d+[\.)]\s)|(?=^[-*•]\s)/m)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 25);
 
-  params.onProgress?.(45, "Gerando os 3 blocos da trilha com o Betrom...");
+  const charLen = fullText.length;
+  const blockCount =
+    charLen < 750 && rawChunks.length <= 2
+      ? 1
+      : charLen < 1800 && rawChunks.length <= 4
+        ? 2
+        : 3;
+
+  const sliceMaterialForBlock = (idx: number, total: number): string => {
+    if (total === 1) return fullText.slice(0, 7500);
+    if (rawChunks.length >= total) {
+      const perBlock = Math.ceil(rawChunks.length / total);
+      const slice = rawChunks.slice(idx * perBlock, (idx + 1) * perBlock).join("\n\n");
+      if (slice.trim().length >= 80) return slice.slice(0, 4500);
+    }
+    const partSize = Math.ceil(fullText.length / total);
+    return fullText.slice(idx * partSize, (idx + 1) * partSize).slice(0, 4500);
+  };
+
+  const getStageFocus = (idx: number, total: number): string => {
+    if (total === 1) {
+      return "Bloco Único: Cubra de forma completa e objetiva todos os conceitos deste resumo breve";
+    }
+    if (idx === total - 1) {
+      return `Bloco ${idx + 1} de ${total}: Cubra exclusivamente os tópicos finais deste trecho do resumo com nível estilo simulado (sem repetir conceitos anteriores)`;
+    }
+    return `Bloco ${idx + 1} de ${total}: Cubra exclusivamente os conceitos e mecanismos específicos desta parte ${idx + 1} do resumo (sem repetir assuntos de outras partes)`;
+  };
+
+  params.onProgress?.(
+    45,
+    blockCount === 1
+      ? "Gerando bloco único completo sobre o resumo com o Betrom..."
+      : `Gerando ${blockCount} blocos distintos cobrindo cada parte do resumo...`
+  );
 
   const fetchSingleLesson = async (lessonIdx: number): Promise<any> => {
+    const blockMaterial = sliceMaterialForBlock(lessonIdx, blockCount);
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         const response = await fetch('/api/betron', {
@@ -521,12 +558,12 @@ export async function generateBetronActivityTrail(params: {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: 'trail',
-            topic: `${cleanTopic} — ${stageFocuses[lessonIdx]}`,
+            topic: `${cleanTopic} — ${getStageFocus(lessonIdx, blockCount)}`,
             subject: resolvedSubject,
             autoDetectSubject: detection.wasAutoDetected,
-            materialText: compactMaterial,
+            materialText: blockMaterial,
             lessonCount: 1
-          }),
+          })
         });
         const data = await response.json().catch(() => null);
         if (response.ok && data?.ok && Array.isArray(data?.trail?.lessons) && data.trail.lessons.length > 0) {
@@ -542,19 +579,20 @@ export async function generateBetronActivityTrail(params: {
     }
   };
 
-  const results = await Promise.all([0, 1, 2].map((idx) => fetchSingleLesson(idx)));
+  const indices = Array.from({ length: blockCount }, (_, i) => i);
+  const results = await Promise.all(indices.map((idx) => fetchSingleLesson(idx)));
   const firstValid = results[0];
   const finalLessons = results.map((r, idx) => ({
     ...r.lesson,
     order: idx + 1,
-    title: r.lesson.title || `Bloco ${idx + 1}: ${cleanTopic}`
+    title: r.lesson.title || (blockCount === 1 ? cleanTopic : `Bloco ${idx + 1}: ${cleanTopic}`)
   }));
 
   const assembledTrail: ActivityTrail = {
     id: `betron_trail_${Date.now().toString(36)}`,
     title: String(firstValid?.trail?.title || cleanTopic || resolvedSubject).trim(),
     subject: String(firstValid?.trail?.subject || resolvedSubject).trim(),
-    description: String(firstValid?.trail?.description || `Trilha completa em 3 blocos sobre ${cleanTopic || resolvedSubject}`).trim(),
+    description: String(firstValid?.trail?.description || `Trilha sobre ${cleanTopic || resolvedSubject}`).trim(),
     lessons: finalLessons
   };
 
@@ -562,11 +600,15 @@ export async function generateBetronActivityTrail(params: {
     throw new Error('A trilha retornada estava incompleta. Tente gerar novamente.');
   }
 
-  params.onProgress?.(100, `Trilha de ${assembledTrail.subject || resolvedSubject} gerada com 3 blocos pelo Betrom!`);
+  params.onProgress?.(
+    100,
+    blockCount === 1
+      ? `Bloco único de ${assembledTrail.subject || resolvedSubject} gerado pelo Betrom!`
+      : `Trilha de ${assembledTrail.subject || resolvedSubject} com ${blockCount} blocos distintos pronta!`
+  );
   return {
     trail: assembledTrail,
     usedOfflineFallback: false,
     detectedSubject: assembledTrail.subject || resolvedSubject
   };
-
 }
