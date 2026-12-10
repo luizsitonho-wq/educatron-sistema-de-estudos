@@ -1060,13 +1060,14 @@ REGRAS:
 - Cada lição tem 4 exercícios distintos e objetivos: flashcard, multipleChoice (4 opções limpas sem A)/1.), match (4 pares left/right) e discursive.
 - Retorne EXCLUSIVAMENTE um JSON válido neste formato exato:
 {"title":"...","subject":"...","description":"...","lessons":[{"title":"...","description":"...","xpReward":50,"flashcard":{"topic":"...","question":"...","answer":"...","explanation":"..."},"multipleChoice":{"topic":"...","question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."},"match":{"topic":"...","instruction":"Associe os conceitos:","pairs":[{"left":"...","right":"..."}],"explanation":"..."},"discursive":{"topic":"...","question":"...","referenceAnswer":"...","expectedKeywords":["...","..."],"explanation":"..."}}]}
-- Nunca crie perguntas genéricas como "O que é Visão Geral?" ou "Todas as anteriores".`;
+- Nunca crie perguntas genéricas como "O que é Visão Geral?" ou "Todas as anteriores".
+- IMPORTANTE: Nunca use aspas duplas (") dentro dos textos dos campos JSON (use aspas simples ' se precisar) e mantenha cada explicação objetiva (máximo 2 frases) para garantir JSON 100% íntegro.`;
 
     try {
       const response = await generateWithFallback(ai, prompt, {
         systemInstruction: 'Você é o Betrom, arquiteto pedagógico do EducaTron. Retorne exclusivamente JSON válido.',
         responseMimeType: 'application/json',
-        maxOutputTokens: 1600
+        maxOutputTokens: 2400
       });
       const parsed = safeParseModelJson(response.text || '{}');
       const rawLessons = Array.isArray(parsed?.lessons) ? parsed.lessons : [];
