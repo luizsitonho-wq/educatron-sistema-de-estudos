@@ -650,56 +650,58 @@ export default async function handler(req: any, res: any) {
         parts.push({ inlineData: { mimeType: 'application/pdf', data: clean } });
       });
     }
-    if (Array.isArray(images)) {
-      images.forEach((img: any, idx: number) => {
-        const raw = String(img?.base64 || img?.imageBase64 || '').trim();
-        const clean = raw.includes(',') ? raw.split(',')[1].trim() : raw;
-        if (!clean) return;
-        const name = String(img?.name || `Foto_${idx + 1}`).trim();
-        names.push(name);
-        parts.push({ text: `[FOTO ${idx + 1}: ${name}]` });
-        const detectedMime = clean.startsWith('/9j/') ? 'image/jpeg' : clean.startsWith('iVBOR') ? 'image/png' : clean.startsWith('UklGR') ? 'image/webp' : normalizeInlineImageMime(String(img?.mimeType || ''));
-        parts.push({ text: `[FOTO ${idx + 1}: ${name}]` });
-        parts.push({
-          inlineData: {
-            mimeType: detectedMime,
-            data: clean
-          }
+      if (Array.isArray(images)) {
+        images.forEach((img: any, idx: number) => {
+          const raw = String(img?.base64 || img?.imageBase64 || '').trim();
+          const clean = raw.includes(',') ? raw.split(',')[1].trim() : raw;
+          if (!clean) return;
+          const name = String(img?.name || `Foto_${idx + 1}`).trim();
+          names.push(name);
+          const detectedMime = clean.startsWith('/9j/') ? 'image/jpeg' : clean.startsWith('iVBOR') ? 'image/png' : clean.startsWith('UklGR') ? 'image/webp' : normalizeInlineImageMime(String(img?.mimeType || ''));
+          parts.push({ text: `[FOTO ${idx + 1}: ${name}]` });
+          parts.push({
+            inlineData: {
+              mimeType: detectedMime,
+              data: clean
+            }
+          });
         });
+      }
 
-    if (parts.length === 0) {
-      return res.status(400).json({ ok: false, error: 'Nenhum anexo válido recebido neste lote.' });
-    }
+      if (parts.length === 0) {
+        return res.status(400).json({ ok: false, error: 'Nenhum anexo válido recebido neste lote.' });
+      }
 
-    try {
-      const prompt = `Você é o leitor óptico e pedagógico do EducaTron.
+      try {
+        const prompt = `Você é o leitor óptico e pedagógico do EducaTron.
 Analise TODAS as imagens e documentos anexados neste lote (${batchLabel}) ${subject ? `da disciplina ${subject}` : ''} ${title ? `sobre "${title}"` : ''}.
 Transcreva e organize fielmente TODO o texto visível, títulos, tópicos, definições, esquemas, fórmulas e observações de cada foto.
 Mesmo que alguma imagem tenha pouco texto, extraia tudo o que estiver legível nas fotos do lote.`;
-      const userContent = [{ role: 'user', parts: [{ text: prompt }, ...parts] }];
-      let notes = '';
-      let lastFinishReason = '';
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        const response: any = await generateWithFallback(ai, userContent, {
-          temperature: 0.1,
-          maxOutputTokens: 8192
-        });
-        const cand = response?.candidates?.[0];
-        lastFinishReason = String(cand?.finishReason || '');
-        const partText = Array.isArray(cand?.content?.parts)
-          ? cand.content.parts.filter((p: any) => !p?.thought && typeof p?.text === 'string').map((p: any) => p.text).join('\n').trim()
-          : '';
-        notes = String(response?.text || partText || '').trim();
-        if (notes.length >= 15) break;
+        const userContent = [{ role: 'user', parts: [{ text: prompt }, ...parts] }];
+        let notes = '';
+        let lastFinishReason = '';
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const response: any = await generateWithFallback(ai, userContent, {
+            temperature: 0.1,
+            maxOutputTokens: 8192
+          });
+          const cand = response?.candidates?.[0];
+          lastFinishReason = String(cand?.finishReason || '');
+          const partText = Array.isArray(cand?.content?.parts)
+            ? cand.content.parts.filter((p: any) => !p?.thought && typeof p?.text === 'string').map((p: any) => p.text).join('\n').trim()
+            : '';
+          notes = String(response?.text || partText || '').trim();
+          if (notes.length >= 15) break;
+        }
+        if (notes.length < 15) {
+          return res.status(502).json({ ok: false, error: `Falha na leitura do anexo (${lastFinishReason || 'sem texto retornado'}). Tente enviar em lotes menores.` });
+        }
+        return res.status(200).json({ ok: true, notes, fileCount: names.length });
+      } catch (err: any) {
+        const details = extractGeminiErrorDetails(err);
+        return res.status(details.httpStatus).json({ ok: false, error: details.userMessage, retryable: details.retryable });
       }
-      if (notes.length < 15) {
-        return res.status(502).json({ ok: false, error: `Falha na leitura do anexo (${lastFinishReason || 'sem texto retornado'}). Tente enviar em lotes menores.` });
-      }
-    } catch (err: any) {
-      const details = extractGeminiErrorDetails(err);
-      return res.status(details.httpStatus).json({ ok: false, error: details.userMessage, retryable: details.retryable });
     }
-  }
 
   // =========================================================================
   // 4. SUMMARY (Geração de Resumo Estruturado - Módulo 1)
