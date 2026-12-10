@@ -507,106 +507,79 @@ export async function generateBetronActivityTrail(params: {
   }
 
   const targetLessonCount = 3;
-  const collectedLessons: any[] = [];
-  let trailMeta: { title?: string; subject?: string; description?: string } = {};
-  const compactMaterial = (rawMaterial || cleanMaterial).slice(0, 7500);
+  const stageFocuses = [
+    "Bloco 1: Fundamentos, conceitos centrais e definições essenciais do resumo",
+    "Bloco 2: Relações de causa e efeito, mecanismos e aplicações práticas do tema",
+    "Bloco 3: Aprofundamento, análise crítica e preparação estilo prova/simulado"
+  ];
 
-  for (let lessonIdx = 0; lessonIdx < targetLessonCount; lessonIdx++) {
-    const progressPct = 25 + Math.round(((lessonIdx + 1) / targetLessonCount) * 65);
-    params.onProgress?.(
-      progressPct,
-      `Gerando etapa ${lessonIdx + 1} de ${targetLessonCount} da trilha com o Betrom...`
-    );
+  params.onProgress?.(45, "Gerando os 3 blocos da trilha simultaneamente com o Betrom...");
 
-    let stepSucceeded = false;
-    for (let attempt = 1; attempt <= 2 && !stepSucceeded; attempt++) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 14000);
-      try {
-        const existingTitles = collectedLessons.map((l) => l.title).filter(Boolean);
-        const stepTopic = existingTitles.length > 0
-          ? `${cleanTopic} (Etapa ${lessonIdx + 1}: aborde aspectos diferentes de ${existingTitles.join(', ')})`
-          : cleanTopic;
-
-        const response = await fetch('/api/betron', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'trail',
-            topic: stepTopic,
-            subject: resolvedSubject,
-            autoDetectSubject: detection.wasAutoDetected,
-            materialText: compactMaterial,
-            lessonCount: 1
-          }),
-          signal: controller.signal
-        });
-        clearTimeout(timer);
-
-        if ((response.status === 504 || response.status === 502) && attempt < 2) {
-          await new Promise((r) => setTimeout(r, 1200));
-          continue;
-        }
-
-        const data = await response.json().catch(() => null);
-        if (!response.ok || !data?.ok || !Array.isArray(data?.trail?.lessons) || data.trail.lessons.length === 0) {
-          const errMsg = String(
-            data?.error || data?.details || `Não foi possível gerar a trilha de atividades (HTTP ${response.status}).`
-          );
-          throw new Error(errMsg);
-        }
-
-        if (lessonIdx === 0) {
-          trailMeta = {
-            title: data.trail.title,
-            subject: data.trail.subject,
-            description: data.trail.description
-          };
-        }
-        collectedLessons.push(data.trail.lessons[0]);
-        stepSucceeded = true;
-      } catch (err: any) {
-        clearTimeout(timer);
-        if (attempt < 2 && err?.name !== 'AbortError') {
-          await new Promise((r) => setTimeout(r, 1200));
-          continue;
-        }
-        if (err?.name === 'AbortError' || collectedLessons.length > 0) {
-          break;
-        }
-        break;
+  const fetchSingleLesson = async (lessonIdx: number): Promise<any | null> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 16000);
+    try {
+      const response = await fetch('/api/betron', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'trail',
+          topic: `${cleanTopic} — ${stageFocuses[lessonIdx]}`,
+          subject: resolvedSubject,
+          autoDetectSubject: detection.wasAutoDetected,
+          materialText: compactMaterial,
+          lessonCount: 1
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      const data = await response.json().catch(() => null);
+      if (response.ok && data?.ok && Array.isArray(data?.trail?.lessons) && data.trail.lessons.length > 0) {
+        return { trail: data.trail, lesson: data.trail.lessons[0] };
       }
+      return null;
+    } catch {
+      clearTimeout(timer);
+      return null;
     }
-  }
+  };
 
-  if (collectedLessons.length === 0 && (rawMaterial || cleanMaterial || cleanTopic)) {
-    const fallback = generateOfflineActivityTrail({
-      topic: cleanTopic,
-      subject: resolvedSubject,
-      materialText: rawMaterial || cleanMaterial
-    });
-    if (fallback?.trail) {
-      params.onProgress?.(100, `Trilha de ${fallback.detectedSubject || resolvedSubject} pronta!`);
-      return fallback;
-    }
-  }
+  const results = await Promise.all([0, 1, 2].map((idx) => fetchSingleLesson(idx)));
+  const firstValid = results.find((r) => r !== null);
+  const offlineBackup = generateOfflineActivityTrail({
+    topic: cleanTopic,
+    subject: resolvedSubject,
+    materialText: rawMaterial || cleanMaterial
+  });
+  const backupLessons = offlineBackup?.trail?.lessons || [];
+
+  const finalLessons = [0, 1, 2].map((idx) => {
+    const remoteLesson = results[idx]?.lesson;
+    const chosen = remoteLesson || backupLessons[idx] || backupLessons[0];
+    if (!chosen) return null;
+    return {
+      ...chosen,
+      order: idx + 1,
+      title: chosen.title || `Bloco ${idx + 1}: ${cleanTopic}`
+    };
+  }).filter(Boolean);
 
   const assembledTrail: ActivityTrail = {
     id: `betron_trail_${Date.now().toString(36)}`,
-    title: String(trailMeta.title || cleanTopic || resolvedSubject).trim(),
-    subject: String(trailMeta.subject || resolvedSubject).trim(),
-    description: String(trailMeta.description || `Trilha interativa sobre ${cleanTopic || resolvedSubject}`).trim(),
-    lessons: collectedLessons
+    title: String(firstValid?.trail?.title || offlineBackup?.trail?.title || cleanTopic || resolvedSubject).trim(),
+    subject: String(firstValid?.trail?.subject || offlineBackup?.trail?.subject || resolvedSubject).trim(),
+    description: String(firstValid?.trail?.description || offlineBackup?.trail?.description || `Trilha completa em 3 blocos sobre ${cleanTopic || resolvedSubject}`).trim(),
+    lessons: finalLessons
   };
 
   if (!isRemoteTrailValid(assembledTrail)) {
     throw new Error('A trilha retornada estava incompleta. Tente gerar novamente.');
   }
 
-  params.onProgress?.(100, `Trilha de ${assembledTrail.subject || resolvedSubject} gerada pelo Betrom!`);
+  params.onProgress?.(100, `Trilha completa com ${assembledTrail.lessons.length} blocos gerada!`);
   return {
     trail: assembledTrail,
-    usedOfflineFallback: false,
+    usedOfflineFallback: !firstValid,
     detectedSubject: assembledTrail.subject || resolvedSubject
   };
 }
