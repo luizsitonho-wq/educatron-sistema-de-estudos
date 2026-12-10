@@ -507,6 +507,7 @@ export async function generateBetronActivityTrail(params: {
   }
 
   const targetLessonCount = 3;
+  const compactMaterial = (rawMaterial || cleanMaterial).slice(0, 7500);
   const stageFocuses = [
     "Bloco 1: Fundamentos, conceitos centrais e definições essenciais do resumo",
     "Bloco 2: Relações de causa e efeito, mecanismos e aplicações práticas do tema",
