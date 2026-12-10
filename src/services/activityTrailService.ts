@@ -149,7 +149,6 @@ export async function evaluateDiscursiveResponse(params: {
   expectedKeywords: string[];
 }): Promise<DiscursiveEvaluationResult> {
   try {
-    const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     const response = await fetch('/api/betron', {
       method: 'POST',
@@ -158,9 +157,7 @@ export async function evaluateDiscursiveResponse(params: {
         action: 'evaluate-discursive',
         ...params
       }),
-      signal: controller.signal
     });
-    clearTimeout(timer);
 
     if (response.ok) {
       const data = await response.json();
@@ -518,8 +515,6 @@ export async function generateBetronActivityTrail(params: {
 
   const fetchSingleLesson = async (lessonIdx: number): Promise<any> => {
     for (let attempt = 1; attempt <= 2; attempt++) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 18000);
       try {
         const response = await fetch('/api/betron', {
           method: 'POST',
@@ -532,9 +527,7 @@ export async function generateBetronActivityTrail(params: {
             materialText: compactMaterial,
             lessonCount: 1
           }),
-          signal: controller.signal
         });
-        clearTimeout(timer);
         const data = await response.json().catch(() => null);
         if (response.ok && data?.ok && Array.isArray(data?.trail?.lessons) && data.trail.lessons.length > 0) {
           return { trail: data.trail, lesson: data.trail.lessons[0] };
@@ -543,7 +536,6 @@ export async function generateBetronActivityTrail(params: {
           throw new Error(String(data?.error || data?.details || `Falha no Bloco ${lessonIdx + 1} (HTTP ${response.status})`));
         }
       } catch (err: any) {
-        clearTimeout(timer);
         if (attempt === 2) throw err;
         await new Promise((r) => setTimeout(r, 900));
       }
