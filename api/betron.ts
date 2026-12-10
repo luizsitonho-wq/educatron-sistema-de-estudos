@@ -672,6 +672,7 @@ export default async function handler(req: any, res: any) {
         return res.status(400).json({ ok: false, error: 'Nenhum anexo válido recebido neste lote.' });
       }
 
+      try {
         const prompt = `Você é o tutor pedagógico do EducaTron.
 Analise o conteúdo educacional exibido nas imagens/documentos deste lote (${batchLabel}) ${subject ? `da disciplina ${subject}` : ''} ${title ? `sobre "${title}"` : ''}.
 Extraia e explique com suas próprias palavras (em tópicos objetivos de estudo, sem copiar trechos literais extensos) todos os conceitos, definições, classificações, datas, fórmulas, processos e observações mostrados no material.
