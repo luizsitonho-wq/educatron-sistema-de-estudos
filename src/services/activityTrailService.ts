@@ -519,7 +519,7 @@ export async function generateBetronActivityTrail(params: {
     );
 
     let stepSucceeded = false;
-    for (let attempt = 1; attempt <= 2 && !stepSucceeded; attempt++) {
+      const timer = setTimeout(() => controller.abort(), 14000);
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 45000);
       try {
@@ -571,13 +571,23 @@ export async function generateBetronActivityTrail(params: {
           await new Promise((r) => setTimeout(r, 1200));
           continue;
         }
-        if (err?.name === 'AbortError') {
-          throw new Error('O tempo limite de geração da trilha foi excedido. Tente novamente em instantes.');
+        if (err?.name === 'AbortError' || collectedLessons.length > 0) {
+          break;
         }
-        throw err instanceof Error
-          ? err
-          : new Error('Falha ao gerar a trilha de atividades com o Betrom. Tente novamente.');
+        break;
       }
+    }
+  }
+
+  if (collectedLessons.length === 0 && (rawMaterial || cleanMaterial || cleanTopic)) {
+    const fallback = generateOfflineActivityTrail({
+      topic: cleanTopic,
+      subject: resolvedSubject,
+      materialText: rawMaterial || cleanMaterial
+    });
+    if (fallback?.trail) {
+      params.onProgress?.(100, `Trilha de ${fallback.detectedSubject || resolvedSubject} pronta!`);
+      return fallback;
     }
   }
 

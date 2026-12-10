@@ -1057,15 +1057,16 @@ DISCIPLINA: ${resolvedSubject}
 QUANTIDADE DE LIÇÕES: ${targetLessons}
 ${cleanMaterial ? `MATERIAL DE APOIO:\n"""\n${cleanMaterial}\n"""` : ''}
 REGRAS:
-- Cada lição tem 4 exercícios distintos, objetivos e autocontidos: flashcard, multipleChoice (EXATAMENTE 4 opções limpas sem A)/1.), match (4 pares distintos left/right) e discursive.
-- Seja direto, conciso e pedagógico nas perguntas, alternativas e explicações.
+- Cada lição tem 4 exercícios distintos e objetivos: flashcard, multipleChoice (4 opções limpas sem A)/1.), match (4 pares left/right) e discursive.
+- Retorne EXCLUSIVAMENTE um JSON válido neste formato exato:
+{"title":"...","subject":"...","description":"...","lessons":[{"title":"...","description":"...","xpReward":50,"flashcard":{"topic":"...","question":"...","answer":"...","explanation":"..."},"multipleChoice":{"topic":"...","question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."},"match":{"topic":"...","instruction":"Associe os conceitos:","pairs":[{"left":"...","right":"..."}],"explanation":"..."},"discursive":{"topic":"...","question":"...","referenceAnswer":"...","expectedKeywords":["...","..."],"explanation":"..."}}]}
 - Nunca crie perguntas genéricas como "O que é Visão Geral?" ou "Todas as anteriores".`;
 
     try {
       const response = await generateWithFallback(ai, prompt, {
-        systemInstruction: 'Você é o Betrom, arquiteto pedagógico do EducaTron. Retorne exclusivamente JSON válido aderente ao schema.',
+        systemInstruction: 'Você é o Betrom, arquiteto pedagógico do EducaTron. Retorne exclusivamente JSON válido.',
         responseMimeType: 'application/json',
-        responseSchema: trailSchema
+        maxOutputTokens: 1600
       });
       const parsed = safeParseModelJson(response.text || '{}');
       const rawLessons = Array.isArray(parsed?.lessons) ? parsed.lessons : [];
