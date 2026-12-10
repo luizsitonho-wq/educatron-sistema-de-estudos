@@ -267,8 +267,8 @@ export const ActivityTrailMap: React.FC<ActivityTrailMapProps> = ({
             </div>
             <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
               {completedInTrail >= trail.lessons.length
-                ? `Fazer Simulado sobre ${trail.topic}`
-                : `Testar seus conhecimentos em ${trail.topic} agora`}
+                ? `Fazer Simulado sobre ${trail.title || trail.subject || 'esta trilha'}`
+                : `Testar seus conhecimentos em ${trail.title || trail.subject || 'esta trilha'} agora`}
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Gere um simulado com 10 questões (9 de múltipla escolha e 1 discursiva) no Módulo 4 totalmente coerente com as perguntas e respostas desta atividade.
@@ -277,7 +277,7 @@ export const ActivityTrailMap: React.FC<ActivityTrailMapProps> = ({
 
           <button
             type="button"
-            onClick={() => onStartExamFromTrail(trail)}
+            onClick={() => onStartExamFromTrail({ ...trail, topic: trail.topic || trail.title || trail.subject })}
             className="w-full sm:w-auto shrink-0 min-h-[46px] px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs sm:text-sm shadow-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
           >
             <Sparkles className="w-4 h-4" />
