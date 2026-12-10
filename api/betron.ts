@@ -674,14 +674,22 @@ export default async function handler(req: any, res: any) {
 
     try {
       const prompt = `Você é o leitor óptico e pedagógico do EducaTron.
-Analise todos os arquivos anexados neste lote (${batchLabel}) ${subject ? `da disciplina ${subject}` : ''} ${title ? `sobre "${title}"` : ''}.
-Transcreva e organize com fidelidade TODO o conteúdo relevante (conceitos, definições, datas, etapas, fórmulas e observações), sem inventar informações externas.`;
-      const response = await generateWithFallback(ai, { parts: [{ text: prompt }, ...parts] }, {});
-      const notes = (response.text || '').trim();
-      if (notes.length < 15) {
-        return res.status(502).json({ ok: false, error: 'Leitura visual retornou conteúdo insuficiente.' });
+Analise TODAS as imagens e documentos anexados neste lote (${batchLabel}) ${subject ? `da disciplina ${subject}` : ''} ${title ? `sobre "${title}"` : ''}.
+Transcreva e organize fielmente TODO o texto visível, títulos, tópicos, definições, esquemas, fórmulas e observações de cada foto.
+Mesmo que alguma imagem tenha pouco texto, extraia tudo o que estiver legível nas fotos do lote.`;
+      const userContent = [{ role: 'user', parts: [{ text: prompt }, ...parts] }];
+      let notes = '';
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        const response = await generateWithFallback(ai, userContent, {
+          temperature: 0.2,
+          maxOutputTokens: 4096
+        });
+        notes = String(response?.text || '').trim();
+        if (notes.length >= 15) break;
       }
-      return res.status(200).json({ ok: true, notes, fileCount: names.length });
+      if (notes.length < 15) {
+        return res.status(502).json({ ok: false, error: 'Não foi possível ler o texto destas imagens. Verifique se as fotos estão nítidas e bem iluminadas.' });
+      }
     } catch (err: any) {
       const details = extractGeminiErrorDetails(err);
       return res.status(details.httpStatus).json({ ok: false, error: details.userMessage, retryable: details.retryable });
