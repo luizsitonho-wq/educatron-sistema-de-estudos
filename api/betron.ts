@@ -1,12 +1,12 @@
 import crypto from 'crypto';
 import { GoogleGenAI, Type } from '@google/genai';
 
-const PRIMARY_MODEL = 'gemini-2.5-flash';
-const CONFIGURED_MODELS = [PRIMARY_MODEL, 'gemini-2.5-flash-lite'] as const;
+const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
+const CONFIGURED_MODELS = [PRIMARY_MODEL, 'gemini-3-flash-preview'] as const;
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 
-function createAiClient(apiKey: string, timeoutMs = 8500) {
+function createAiClient(apiKey: string, timeoutMs = 9000) {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
