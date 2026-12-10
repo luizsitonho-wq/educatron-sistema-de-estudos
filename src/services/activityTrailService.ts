@@ -519,9 +519,9 @@ export async function generateBetronActivityTrail(params: {
     );
 
     let stepSucceeded = false;
-      const timer = setTimeout(() => controller.abort(), 14000);
+    for (let attempt = 1; attempt <= 2 && !stepSucceeded; attempt++) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 45000);
+      const timer = setTimeout(() => controller.abort(), 14000);
       try {
         const existingTitles = collectedLessons.map((l) => l.title).filter(Boolean);
         const stepTopic = existingTitles.length > 0
