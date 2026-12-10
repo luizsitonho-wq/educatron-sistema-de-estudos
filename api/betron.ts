@@ -689,7 +689,8 @@ Mesmo que alguma imagem tenha pouco texto, extraia tudo o que estiver legível n
       }
       if (notes.length < 15) {
         return res.status(502).json({ ok: false, error: 'Não foi possível ler o texto destas imagens. Verifique se as fotos estão nítidas e bem iluminadas.' });
-      }
+        }
+        return res.status(200).json({ ok: true, notes, fileCount: names.length });
     } catch (err: any) {
       const details = extractGeminiErrorDetails(err);
       return res.status(details.httpStatus).json({ ok: false, error: details.userMessage, retryable: details.retryable });
