@@ -485,7 +485,7 @@ export const SummariesView: React.FC<SummariesViewProps> = ({
 
         for (const item of queue) {
           if (
-            currentChunk.length >= 4 ||
+              currentChunk.length >= 1 ||
             (currentChunk.length > 0 && currentChunkSize + item.size > 4_500_000)
           ) {
             chunks.push(currentChunk);
@@ -500,66 +500,80 @@ export const SummariesView: React.FC<SummariesViewProps> = ({
         }
 
         const batchNotes: string[] = [];
-        for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
-          const chunk = chunks[cIdx];
-          setGenerationStatusMsg(
-            `Lendo lote ${cIdx + 1} de ${chunks.length} dos anexos com o Betron...`
-          );
-
-          const chunkController = new AbortController();
-          const chunkTimeoutId = setTimeout(() => chunkController.abort(), 98000);
-          try {
-            const chunkRes = await fetch('/api/betron', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                action: 'extract-visual-notes',
-                batchLabel: `Lote ${cIdx + 1}/${chunks.length}`,
-                subject: discipline !== AUTO_DETECT_SUBJECT_VALUE ? discipline : undefined,
-                title: cleanTitle || undefined,
-                pdfs: chunk
-                  .filter((x): x is Extract<BinaryQueueItem, { kind: 'pdf' }> => x.kind === 'pdf')
-                  .map((x) => ({ name: x.name, base64: x.base64 })),
-                images: chunk
-                  .filter((x): x is Extract<BinaryQueueItem, { kind: 'image' }> => x.kind === 'image')
-                  .map((x) => ({ name: x.name, base64: x.base64, mimeType: x.mimeType }))
-              }),
-              signal: chunkController.signal
-            });
-            clearTimeout(chunkTimeoutId);
-
-            const chunkText = await chunkRes.text();
-            let chunkParsed: any = null;
-            try {
-              chunkParsed = chunkText ? JSON.parse(chunkText) : null;
-            } catch {
-              chunkParsed = null;
-            }
-
-            if (!chunkRes.ok || chunkParsed?.ok === false || !chunkParsed?.notes) {
-              const errMsg =
-                chunkRes.status === 413
-                  ? `O lote ${cIdx + 1} de anexos excedeu o tamanho máximo permitido.`
-                  : String(
-                      chunkParsed?.error ||
-                        chunkParsed?.details ||
-                        `Não foi possível ler o lote ${cIdx + 1} dos anexos (HTTP ${chunkRes.status}).`
-                    );
-              setErrorMsg(errMsg);
-              return;
-            }
-
-            batchNotes.push(`=== CONTEÚDO DO LOTE ${cIdx + 1}/${chunks.length} ===\n${chunkParsed.notes}`);
-          } catch (chunkErr: any) {
-            clearTimeout(chunkTimeoutId);
-            setErrorMsg(
-              chunkErr?.name === 'AbortError'
-                ? `Tempo limite excedido ao ler o lote ${cIdx + 1} dos anexos. Tente novamente.`
-                : chunkErr?.message || `Falha de conexão ao enviar o lote ${cIdx + 1} dos anexos.`
+          for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+            const chunk = chunks[cIdx];
+            setGenerationStatusMsg(
+              `Lendo anexo ${cIdx + 1} de ${chunks.length} com o Betron...`
             );
-            return;
+
+            let succeeded = false;
+            for (let attempt = 1; attempt <= 2 && !succeeded; attempt++) {
+              const chunkController = new AbortController();
+              const chunkTimeoutId = setTimeout(() => chunkController.abort(), 45000);
+              try {
+                const chunkRes = await fetch('/api/betron', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    action: 'extract-visual-notes',
+                    batchLabel: `Anexo ${cIdx + 1}/${chunks.length}`,
+                    subject: discipline !== AUTO_DETECT_SUBJECT_VALUE ? discipline : undefined,
+                    title: cleanTitle || undefined,
+                    pdfs: chunk
+                      .filter((x): x is Extract<BinaryQueueItem, { kind: 'pdf' }> => x.kind === 'pdf')
+                      .map((x) => ({ name: x.name, base64: x.base64 })),
+                    images: chunk
+                      .filter((x): x is Extract<BinaryQueueItem, { kind: 'image' }> => x.kind === 'image')
+                      .map((x) => ({ name: x.name, base64: x.base64, mimeType: x.mimeType }))
+                  }),
+                  signal: chunkController.signal
+                });
+                clearTimeout(chunkTimeoutId);
+
+                if ((chunkRes.status === 504 || chunkRes.status === 502) && attempt < 2) {
+                  setGenerationStatusMsg(`Reconectando leitura do anexo ${cIdx + 1} de ${chunks.length}...`);
+                  await new Promise((r) => setTimeout(r, 1200));
+                  continue;
+                }
+
+                const chunkText = await chunkRes.text();
+                let chunkParsed: any = null;
+                try {
+                  chunkParsed = chunkText ? JSON.parse(chunkText) : null;
+                } catch {
+                  chunkParsed = null;
+                }
+
+                if (!chunkRes.ok || chunkParsed?.ok === false || !chunkParsed?.notes) {
+                  const errMsg =
+                    chunkRes.status === 413
+                      ? `O anexo ${cIdx + 1} excedeu o tamanho máximo permitido.`
+                      : String(
+                          chunkParsed?.error ||
+                            chunkParsed?.details ||
+                            `Não foi possível ler o anexo ${cIdx + 1} (HTTP ${chunkRes.status}).`
+                        );
+                  setErrorMsg(errMsg);
+                  return;
+                }
+
+                batchNotes.push(`=== CONTEÚDO DO ANEXO ${cIdx + 1}/${chunks.length} ===\n${chunkParsed.notes}`);
+                succeeded = true;
+              } catch (chunkErr: any) {
+                clearTimeout(chunkTimeoutId);
+                if (attempt < 2) {
+                  await new Promise((r) => setTimeout(r, 1200));
+                  continue;
+                }
+                setErrorMsg(
+                  chunkErr?.name === 'AbortError'
+                    ? `Tempo limite excedido ao ler o anexo ${cIdx + 1}. Tente novamente.`
+                    : chunkErr?.message || `Falha de conexão ao enviar o anexo ${cIdx + 1}.`
+                );
+                return;
+              }
+            }
           }
-        }
 
         effectiveContent = [consolidatedPdfText, ...batchNotes].filter(Boolean).join('\n\n');
         finalPdfsPayload = [];
