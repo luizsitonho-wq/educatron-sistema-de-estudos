@@ -672,11 +672,10 @@ export default async function handler(req: any, res: any) {
         return res.status(400).json({ ok: false, error: 'Nenhum anexo válido recebido neste lote.' });
       }
 
-      try {
-        const prompt = `Você é o leitor óptico e pedagógico do EducaTron.
-Analise TODAS as imagens e documentos anexados neste lote (${batchLabel}) ${subject ? `da disciplina ${subject}` : ''} ${title ? `sobre "${title}"` : ''}.
-Transcreva e organize fielmente TODO o texto visível, títulos, tópicos, definições, esquemas, fórmulas e observações de cada foto.
-Mesmo que alguma imagem tenha pouco texto, extraia tudo o que estiver legível nas fotos do lote.`;
+        const prompt = `Você é o tutor pedagógico do EducaTron.
+Analise o conteúdo educacional exibido nas imagens/documentos deste lote (${batchLabel}) ${subject ? `da disciplina ${subject}` : ''} ${title ? `sobre "${title}"` : ''}.
+Extraia e explique com suas próprias palavras (em tópicos objetivos de estudo, sem copiar trechos literais extensos) todos os conceitos, definições, classificações, datas, fórmulas, processos e observações mostrados no material.
+Garanta que nenhuma informação técnica ou conceitual das imagens fique de fora.`;
         const userContent = [{ role: 'user', parts: [{ text: prompt }, ...parts] }];
         let notes = '';
         let lastFinishReason = '';
