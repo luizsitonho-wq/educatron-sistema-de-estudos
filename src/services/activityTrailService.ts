@@ -575,3 +575,5 @@ export async function generateBetronActivityTrail(params: {
     usedOfflineFallback: false,
     detectedSubject: assembledTrail.subject || resolvedSubject
   };
+
+}
