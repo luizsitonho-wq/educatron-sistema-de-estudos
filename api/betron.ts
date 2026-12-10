@@ -169,7 +169,6 @@ async function generateWithFallback(
     const active = CONFIGURED_MODELS.filter((m) => !retired.has(m));
     for (const model of active) {
       const cfg: Record<string, any> = { ...baseConfig };
-      delete cfg.thinkingConfig;
       try {
         return await ai.models.generateContent({
           model,
@@ -679,18 +678,24 @@ Transcreva e organize fielmente TODO o texto visível, títulos, tópicos, defin
 Mesmo que alguma imagem tenha pouco texto, extraia tudo o que estiver legível nas fotos do lote.`;
       const userContent = [{ role: 'user', parts: [{ text: prompt }, ...parts] }];
       let notes = '';
+      let lastFinishReason = '';
       for (let attempt = 1; attempt <= 2; attempt++) {
-        const response = await generateWithFallback(ai, userContent, {
-          temperature: 0.2,
-          maxOutputTokens: 4096
+        const response: any = await generateWithFallback(ai, userContent, {
+          temperature: 0.1,
+          maxOutputTokens: 8192,
+          thinkingConfig: { thinkingBudget: 0 }
         });
-        notes = String(response?.text || '').trim();
+        const cand = response?.candidates?.[0];
+        lastFinishReason = String(cand?.finishReason || '');
+        const partText = Array.isArray(cand?.content?.parts)
+          ? cand.content.parts.filter((p: any) => !p?.thought && typeof p?.text === 'string').map((p: any) => p.text).join('\n').trim()
+          : '';
+        notes = String(response?.text || partText || '').trim();
         if (notes.length >= 15) break;
       }
       if (notes.length < 15) {
-        return res.status(502).json({ ok: false, error: 'Não foi possível ler o texto destas imagens. Verifique se as fotos estão nítidas e bem iluminadas.' });
-        }
-        return res.status(200).json({ ok: true, notes, fileCount: names.length });
+        return res.status(502).json({ ok: false, error: `Falha na leitura do anexo (${lastFinishReason || 'sem texto retornado'}). Tente enviar em lotes menores.` });
+      }
     } catch (err: any) {
       const details = extractGeminiErrorDetails(err);
       return res.status(details.httpStatus).json({ ok: false, error: details.userMessage, retryable: details.retryable });
