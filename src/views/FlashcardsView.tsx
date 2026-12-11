@@ -393,7 +393,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       examTip: initialSummaryTransfer.examTip,
       fullSummaryText: initialSummaryTransfer.fullSummaryText,
       createdAt: new Date().toISOString()
-    });
+    }]);
     const cleanTransferMaterial = buildSummaryMaterialForTrail(initialSummaryTransfer);
     setSubjectInput(initialSummaryTransfer.subject || AUTO_DETECT_SUBJECT_VALUE);
     setTopicInput(initialSummaryTransfer.topic || initialSummaryTransfer.title || '');
