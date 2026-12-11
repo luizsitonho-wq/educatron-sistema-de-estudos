@@ -131,9 +131,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   const [savedSummaries, setSavedSummaries] = useState<SavedSummaryRecord[]>(() =>
     databaseService.getSavedSummariesSync(userEmail)
   );
-  const [selectedImportedSummary, setSelectedImportedSummary] = useState<SavedSummaryRecord | null>(
-    null
-  );
+  const [selectedImportedSummaries, setSelectedImportedSummaries] = useState<SavedSummaryRecord[]>([]);
 
   const autoTriggeredRef = useRef(false);
   const lastSummaryTransferIdRef = useRef<number | null>(null);
@@ -251,16 +249,56 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
     }
   };
 
+  const syncSelectedSummariesToInputs = (list: SavedSummaryRecord[]) => {
+    setSelectedImportedSummaries(list);
+    setGenerationError(null);
+    if (list.length === 0) {
+      setSummaryTextInput('');
+      setTopicInput('');
+      return;
+    }
+    if (list.length === 1) {
+      const only = list[0];
+      setSubjectInput(only.subject || AUTO_DETECT_SUBJECT_VALUE);
+      setTopicInput(only.topic || only.summaryTitle || '');
+      setSummaryTextInput(buildSummaryMaterialForTrail(only));
+      return;
+    }
+    const distinctSubjects = Array.from(
+      new Set(list.map((s) => (s.subject || '').trim()).filter(Boolean))
+    );
+    const unifiedSubject =
+      distinctSubjects.length === 1 ? distinctSubjects[0] : AUTO_DETECT_SUBJECT_VALUE;
+    const unifiedTitle =
+      distinctSubjects.length === 1
+        ? `Revisão Integrada: ${distinctSubjects[0]} (${list.length} tópicos)`
+        : `Revisão Integrada (${list.length} tópicos)`;
+    const combinedMaterial = list
+      .map(
+        (s, idx) =>
+          `=== TÓPICO ${idx + 1} (${s.subject || 'Geral'}): ${s.summaryTitle} ===\n${buildSummaryMaterialForTrail(s)}`
+      )
+      .join('\n\n');
+
+    setSubjectInput(unifiedSubject);
+    setTopicInput(unifiedTitle);
+    setSummaryTextInput(combinedMaterial);
+  };
+
+  const handleToggleSavedSummaryFromModule1 = (summary: SavedSummaryRecord) => {
+    const exists = selectedImportedSummaries.some((item) => item.id === summary.id);
+    const next = exists
+      ? selectedImportedSummaries.filter((item) => item.id !== summary.id)
+      : [...selectedImportedSummaries, summary];
+    syncSelectedSummariesToInputs(next);
+  };
+
   const handleSelectSavedSummaryFromModule1 = (
     summary: SavedSummaryRecord,
     autoGenerate = false
   ) => {
     const cleanTrailMaterial = buildSummaryMaterialForTrail(summary);
-    setSelectedImportedSummary(summary);
-    setSubjectInput(summary.subject || AUTO_DETECT_SUBJECT_VALUE);
-    setTopicInput(summary.topic || summary.summaryTitle || '');
-    setSummaryTextInput(cleanTrailMaterial);
-    setGenerationError(null);
+    syncSelectedSummariesToInputs([summary]);
     if (autoGenerate) {
       void handleGenerateNewTrail(
         summary.topic || summary.summaryTitle,
@@ -282,15 +320,16 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
     if (!baseSummaryText && !overrideTopic) {
       setGenerationError(
-        'Selecione um resumo salvo do Módulo 1 para gerar sua trilha de atividades.'
+        'Selecione pelo menos um resumo salvo do Módulo 1 para gerar sua trilha de atividades.'
       );
       return;
     }
 
     const chosenTopic =
       rawTopic ||
-      selectedImportedSummary?.topic ||
-      selectedImportedSummary?.summaryTitle ||
+      (selectedImportedSummaries.length > 1
+        ? `Revisão Integrada (${selectedImportedSummaries.length} tópicos)`
+        : selectedImportedSummaries[0]?.topic || selectedImportedSummaries[0]?.summaryTitle) ||
       (activeSubject !== AUTO_DETECT_SUBJECT_VALUE ? activeSubject.trim() : 'Revisão de Conteúdo');
 
     const materialParts = [
@@ -324,7 +363,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
       setGenerationBanner(
         usedOfflineFallback
-          ? `Trilha "${trail.title}" (${detectedSubject}) criada no modo offline com ${trail.lessons.length} lições coerentes ao resumo!`
+          ? `Trilha "${trail.title}" (${detectedSubject}) criada no modo offline com ${trail.lessons.length} lições coerentes ao(s) resumo(s)!`
           : `Trilha "${trail.title}" (${detectedSubject}) gerada pelo Betron com ${trail.lessons.length} lições interativas!`
       );
       setIsGeneratorOpen(false);
@@ -343,7 +382,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
     lastSummaryTransferIdRef.current = initialSummaryTransfer.transferId;
     autoTriggeredRef.current = true;
 
-    setSelectedImportedSummary({
+    setSelectedImportedSummaries([{
       id: `transfer_${initialSummaryTransfer.transferId}`,
       summaryTitle: initialSummaryTransfer.title,
       subject: initialSummaryTransfer.subject,
@@ -387,7 +426,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
     );
     const matchedMaterial = matchedSummary ? buildSummaryMaterialForTrail(matchedSummary) : '';
     if (matchedSummary) {
-      setSelectedImportedSummary(matchedSummary);
+      setSelectedImportedSummaries([matchedSummary]);
       setSummaryTextInput(matchedMaterial);
       setSubjectInput(matchedSummary.subject || AUTO_DETECT_SUBJECT_VALUE);
     }
@@ -753,37 +792,58 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
           {/* 1. SELETOR DE RESUMO SALVO DO MÓDULO 1 (OBRIGATÓRIO) */}
           <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-bold uppercase tracking-wider text-[#800020] dark:text-[#ff5c5c] flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>Resumos Salvos no Módulo 1 ({savedSummaries.length})</span>
+                <span>
+                  Resumos Salvos no Módulo 1 ({savedSummaries.length})
+                  {selectedImportedSummaries.length > 0 &&
+                    ` · ${selectedImportedSummaries.length} selecionado(s)`}
+                </span>
               </label>
-              {selectedImportedSummary && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedImportedSummary(null);
-                    setSummaryTextInput('');
-                    setTopicInput('');
-                  }}
-                  className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
-                >
-                  Trocar resumo selecionado
-                </button>
+              {savedSummaries.length > 0 && (
+                <div className="flex items-center gap-3">
+                  {selectedImportedSummaries.length < savedSummaries.length && (
+                    <button
+                      type="button"
+                      onClick={() => syncSelectedSummariesToInputs([...savedSummaries])}
+                      className="text-[11px] font-bold text-[#800020] dark:text-[#ff5c5c] hover:underline cursor-pointer"
+                    >
+                      Selecionar todos ({savedSummaries.length})
+                    </button>
+                  )}
+                  {selectedImportedSummaries.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => syncSelectedSummariesToInputs([])}
+                      className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
+                    >
+                      Limpar seleção
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 
-            {selectedImportedSummary ? (
+            {selectedImportedSummaries.length > 0 && (
               <div className="p-4 rounded-2xl border-2 border-[#800020]/35 dark:border-[#ff5c5c]/40 bg-rose-50/40 dark:bg-rose-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1 min-w-0">
                   <div className="text-[11px] font-mono font-bold text-[#800020] dark:text-[#ff5c5c]">
-                    RESUMO IMPORTADO DO MÓDULO 1 &middot; {selectedImportedSummary.subject}
+                    {selectedImportedSummaries.length > 1
+                      ? `REVISÃO INTEGRADA · ${selectedImportedSummaries.length} RESUMOS UNIFICADOS`
+                      : `RESUMO SELECIONADO · ${selectedImportedSummaries[0].subject}`}
                   </div>
                   <div className="text-sm font-black text-slate-900 dark:text-white truncate">
-                    {selectedImportedSummary.summaryTitle}
+                    {selectedImportedSummaries.length > 1
+                      ? selectedImportedSummaries.map((s) => s.summaryTitle).join(' + ')
+                      : selectedImportedSummaries[0].summaryTitle}
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                    {(selectedImportedSummary.keyPoints || []).length} pontos-chave carregados para a trilha
+                    {selectedImportedSummaries.reduce(
+                      (acc, s) => acc + (s.keyPoints || []).length,
+                      0
+                    )}{" "}
+                    pontos-chave prontos para gerar a trilha
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -793,56 +853,83 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     onClick={() => void handleGenerateNewTrail()}
                     className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    Gerar Trilha Agora
+                    {selectedImportedSummaries.length > 1
+                      ? `Gerar Trilha Integrada (${selectedImportedSummaries.length})`
+                      : 'Gerar Trilha Agora'}
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedImportedSummary(null);
-                      setSummaryTextInput('');
-                      setTopicInput('');
-                    }}
+                    onClick={() => syncSelectedSummariesToInputs([])}
                     className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 cursor-pointer"
-                    title="Desvincular resumo"
+                    title="Limpar seleção"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               </div>
-            ) : savedSummaries.length > 0 ? (
+            )}
+
+            {savedSummaries.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-72 overflow-y-auto pr-1">
-                {savedSummaries.map((sum) => (
-                  <div
-                    key={sum.id}
-                    className="p-3.5 rounded-2xl border border-[#800020]/20 dark:border-[#ff5c5c]/25 bg-rose-50/20 dark:bg-rose-950/10 hover:border-[#800020]/60 dark:hover:border-[#ff5c5c]/60 transition-all flex flex-col justify-between gap-2.5"
-                  >
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="text-[10px] font-mono font-bold text-[#800020] dark:text-[#ff5c5c] truncate">
-                        {sum.subject}
+                {savedSummaries.map((sum) => {
+                  const isChecked = selectedImportedSummaries.some((s) => s.id === sum.id);
+                  return (
+                    <div
+                      key={sum.id}
+                      onClick={() => handleToggleSavedSummaryFromModule1(sum)}
+                      className={`p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2.5 cursor-pointer ${
+                        isChecked
+                          ? 'border-[#800020] dark:border-[#ff5c5c] bg-rose-50/60 dark:bg-rose-950/30 ring-2 ring-[#800020]/20'
+                          : 'border-[#800020]/20 dark:border-[#ff5c5c]/25 bg-rose-50/20 dark:bg-rose-950/10 hover:border-[#800020]/60 dark:hover:border-[#ff5c5c]/60'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-0.5 min-w-0">
+                          <div className="text-[10px] font-mono font-bold text-[#800020] dark:text-[#ff5c5c] truncate">
+                            {sum.subject}
+                          </div>
+                          <div className="text-xs font-extrabold text-slate-900 dark:text-white line-clamp-2">
+                            {sum.summaryTitle}
+                          </div>
+                        </div>
+                        <span
+                          className={`w-5 h-5 rounded-md border flex items-center justify-center text-[11px] font-black shrink-0 transition-colors ${
+                            isChecked
+                              ? 'bg-[#800020] border-[#800020] text-white dark:bg-[#ff5c5c] dark:border-[#ff5c5c] dark:text-slate-950'
+                              : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-transparent'
+                          }`}
+                        >
+                          ✓
+                        </span>
                       </div>
-                      <div className="text-xs font-extrabold text-slate-900 dark:text-white line-clamp-2">
-                        {sum.summaryTitle}
+                      <div
+                        className="flex items-center gap-2 pt-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSavedSummaryFromModule1(sum)}
+                          className={`flex-1 py-1.5 px-2.5 rounded-lg font-bold text-[11px] transition-colors cursor-pointer ${
+                            isChecked
+                              ? 'bg-[#800020] text-white dark:bg-[#ff5c5c] dark:text-slate-950'
+                              : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          {isChecked ? 'Incluído na Trilha' : 'Marcar para Revisão'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isGenerating}
+                          onClick={() => handleSelectSavedSummaryFromModule1(sum, true)}
+                          className="py-1.5 px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
+                          title="Gerar trilha imediatamente apenas com este resumo"
+                        >
+                          Só este
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        disabled={isGenerating}
-                        onClick={() => handleSelectSavedSummaryFromModule1(sum, true)}
-                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        Importar e Gerar
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectSavedSummaryFromModule1(sum, false)}
-                        className="py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-[11px] transition-colors cursor-pointer"
-                      >
-                        Selecionar
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="p-5 rounded-2xl border-2 border-dashed border-[#800020]/25 dark:border-[#ff5c5c]/25 bg-rose-50/20 dark:bg-rose-950/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">

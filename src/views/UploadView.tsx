@@ -65,7 +65,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
   const [savedSummaries, setSavedSummaries] = useState<SavedSummaryRecord[]>(() =>
     databaseService.getSavedSummariesSync(userEmail)
   );
-  const [selectedSummary, setSelectedSummary] = useState<SavedSummaryRecord | null>(null);
+  const [selectedSummaries, setSelectedSummaries] = useState<SavedSummaryRecord[]>([]);
 
   const [liveConfig, setLiveConfig] = useState(() => databaseService.getSystemConfigSync());
   const defaultQuestionCount =
@@ -208,27 +208,48 @@ export const UploadView: React.FC<UploadViewProps> = ({
     }
   }, [initialRawText, initialTransfer]);
 
-  const canGenerateCustomExam = !isProcessing && Boolean(selectedSummary);
+  const canGenerateCustomExam = !isProcessing && selectedSummaries.length > 0;
+
+  const handleToggleSummaryForExam = (summary: SavedSummaryRecord) => {
+    setSelectedSummaries((prev) =>
+      prev.some((s) => s.id === summary.id)
+        ? prev.filter((s) => s.id !== summary.id)
+        : [...prev, summary]
+    );
+  };
 
   const handleGenerateCustomExam = async () => {
-    if (!selectedSummary || isProcessing) return;
+    if (selectedSummaries.length === 0 || isProcessing) return;
+
+    const isMulti = selectedSummaries.length > 1;
+    const examLabel = isMulti
+      ? `${selectedSummaries.length} resumos integrados`
+      : `"${selectedSummaries[0].summaryTitle}"`;
 
     setUploadError(null);
     setIsProcessing(true);
     setProgressPct(5);
-    setCurrentStepText(`Gerando prova (${questionCount} questões · ${category}) a partir do resumo "${selectedSummary.summaryTitle}"...`);
+    setCurrentStepText(`Gerando prova (${questionCount} questões · ${category}) a partir de ${examLabel}...`);
     setProcessedExam(null);
 
     try {
-      const cleanSummaryMaterial = buildSummaryMaterialForTrail(selectedSummary);
+      const combinedPastedText = selectedSummaries
+        .map((sum, idx) => {
+          const cleanSummaryMaterial = buildSummaryMaterialForTrail(sum);
+          return [
+            isMulti
+              ? `=== TÓPICO ${idx + 1}: ${sum.subject} | ${sum.topic || sum.summaryTitle} ===`
+              : `Disciplina: ${sum.subject} | Tema: ${sum.topic}`,
+            cleanSummaryMaterial
+          ]
+            .filter(Boolean)
+            .join('\n\n');
+        })
+        .join('\n\n');
+
       const result = await generateCustomModule1Exam({
         materials: [],
-        pastedText: [
-          `Disciplina: ${selectedSummary.subject} | Tema: ${selectedSummary.topic}`,
-          cleanSummaryMaterial
-        ]
-          .filter(Boolean)
-          .join('\n\n'),
+        pastedText: combinedPastedText,
         customCommand,
         category,
         questionTypeMode: 'multiple_choice',
@@ -251,7 +272,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
     } catch (err: any) {
       setUploadError(
         err?.message ||
-          'Não foi possível gerar a prova com o resumo selecionado. Tente novamente ou adicione um complemento.'
+          'Não foi possível gerar a prova com o(s) resumo(s) selecionado(s). Tente novamente ou adicione um complemento.'
       );
       setIsProcessing(false);
     }
@@ -357,66 +378,108 @@ export const UploadView: React.FC<UploadViewProps> = ({
       <div className={`${exams.length > 0 && !processedExam && !isProcessing ? 'xl:col-span-7' : 'xl:col-span-12'} bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 sm:p-7 space-y-6`}>
         {/* 1. SELEÇÃO DE RESUMO DO MÓDULO 1 */}
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 flex items-center gap-1.5">
               <BookOpen className="w-4 h-4" />
-              <span>Resumos Salvos no Módulo 1 ({savedSummaries.length})</span>
+              <span>
+                Resumos Salvos no Módulo 1 ({savedSummaries.length})
+                {selectedSummaries.length > 0 &&
+                  ` · ${selectedSummaries.length} selecionado(s)`}
+              </span>
             </label>
-            {selectedSummary && (
-              <button
-                type="button"
-                onClick={() => setSelectedSummary(null)}
-                className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
-              >
-                Trocar resumo selecionado
-              </button>
+            {savedSummaries.length > 0 && (
+              <div className="flex items-center gap-3">
+                {selectedSummaries.length < savedSummaries.length && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSummaries([...savedSummaries])}
+                    className="text-[11px] font-bold text-purple-700 dark:text-purple-400 hover:underline cursor-pointer"
+                  >
+                    Selecionar todos ({savedSummaries.length})
+                  </button>
+                )}
+                {selectedSummaries.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSummaries([])}
+                    className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
+                  >
+                    Limpar seleção
+                  </button>
+                )}
+              </div>
             )}
           </div>
 
-          {selectedSummary ? (
+          {selectedSummaries.length > 0 && (
             <div className="p-4 rounded-2xl border-2 border-purple-400/60 dark:border-purple-700 bg-purple-50/40 dark:bg-purple-950/20 flex items-center justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <div className="text-[11px] font-mono font-bold text-purple-700 dark:text-purple-300">
-                  RESUMO SELECIONADO &middot; {selectedSummary.subject}
+                  {selectedSummaries.length > 1
+                    ? `SIMULADO INTEGRADO · ${selectedSummaries.length} RESUMOS UNIFICADOS`
+                    : `RESUMO SELECIONADO · ${selectedSummaries[0].subject}`}
                 </div>
                 <div className="text-sm font-black text-slate-900 dark:text-white truncate">
-                  {selectedSummary.summaryTitle}
+                  {selectedSummaries.length > 1
+                    ? selectedSummaries.map((s) => s.summaryTitle).join(' + ')
+                    : selectedSummaries[0].summaryTitle}
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                  {(selectedSummary.keyPoints || []).length} pontos-chave prontos para virar questões
+                  {selectedSummaries.reduce((acc, s) => acc + (s.keyPoints || []).length, 0)}{" "}
+                  pontos-chave prontos para virar questões
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedSummary(null)}
+                onClick={() => setSelectedSummaries([])}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
-                title="Remover seleção"
+                title="Limpar seleção"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-          ) : savedSummaries.length > 0 ? (
+          )}
+
+          {savedSummaries.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
-              {savedSummaries.map((sum) => (
-                <button
-                  key={sum.id}
-                  type="button"
-                  onClick={() => setSelectedSummary(sum)}
-                  className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/40 hover:border-purple-500 dark:hover:border-purple-500 text-left transition-all cursor-pointer flex flex-col justify-between gap-2"
-                >
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="text-[10px] font-mono font-bold text-purple-600 dark:text-purple-400 truncate">
-                      {sum.subject}
+              {savedSummaries.map((sum) => {
+                const isChecked = selectedSummaries.some((s) => s.id === sum.id);
+                return (
+                  <button
+                    key={sum.id}
+                    type="button"
+                    onClick={() => handleToggleSummaryForExam(sum)}
+                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                      isChecked
+                        ? 'border-purple-600 dark:border-purple-400 bg-purple-50/70 dark:bg-purple-950/35 ring-2 ring-purple-500/20'
+                        : 'border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/40 hover:border-purple-500 dark:hover:border-purple-500'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-0.5 min-w-0">
+                        <div className="text-[10px] font-mono font-bold text-purple-600 dark:text-purple-400 truncate">
+                          {sum.subject}
+                        </div>
+                        <div className="text-xs font-extrabold text-slate-900 dark:text-white line-clamp-2">
+                          {sum.summaryTitle}
+                        </div>
+                      </div>
+                      <span
+                        className={`w-5 h-5 rounded-md border flex items-center justify-center text-[11px] font-black shrink-0 transition-colors ${
+                          isChecked
+                            ? 'bg-purple-600 border-purple-600 text-white dark:bg-purple-400 dark:border-purple-400 dark:text-slate-950'
+                            : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-transparent'
+                        }`}
+                      >
+                        ✓
+                      </span>
                     </div>
-                    <div className="text-xs font-extrabold text-slate-900 dark:text-white line-clamp-2">
-                      {sum.summaryTitle}
+                    <div className="text-[11px] font-bold text-purple-600 dark:text-purple-400">
+                      {isChecked ? 'Incluído na Prova ✓' : 'Marcar para Prova +'}
                     </div>
-                  </div>
-                  <div className="text-[11px] font-bold text-purple-600 dark:text-purple-400">
-                    Selecionar para Prova &rarr;
-                  </div>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           ) : (
             <div className="p-6 rounded-2xl border-2 border-dashed border-purple-200 dark:border-purple-900 bg-purple-50/30 dark:bg-purple-950/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">
