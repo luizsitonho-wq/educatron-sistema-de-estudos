@@ -610,7 +610,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
     );
   }
 
-  const hasSelectedSummary = Boolean(selectedImportedSummary || summaryTextInput.trim());
+  const hasSelectedSummary = Boolean(selectedImportedSummaries.length > 0 || summaryTextInput.trim());
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-12 font-sans">
