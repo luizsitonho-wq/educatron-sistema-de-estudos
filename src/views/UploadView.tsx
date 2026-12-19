@@ -176,7 +176,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
         setCategory('Simulado de Trilha');
       }
       if (summaryData) {
-        setSelectedSummary({
+        setSelectedSummaries([{
           id: `transfer_${initialTransfer.transferId}`,
           summaryTitle: summaryData.title,
           subject: summaryData.subject,
@@ -187,7 +187,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
           examTip: summaryData.examTip,
           fullSummaryText: summaryData.fullSummaryText,
           createdAt: new Date().toISOString()
-        });
+        }]);
       }
       const transferTitle =
         summaryData?.title ||
