@@ -199,7 +199,87 @@ export const Navbar: React.FC<NavbarProps> = ({
               const isActive = item.matchTabs.includes(activeTab);
 
               return (
-                <div
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  title={item.label}
+                  className={`relative flex items-center gap-1 xl:gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-[11px] xl:text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? item.activeClasses
+                      : `text-slate-600 dark:text-slate-400 ${item.hoverClasses}`
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? item.activeIconClasses : 'text-slate-400'}`} />
+                  {item.id === 'photocorrection' && !customModules?.photocorrection?.title?.trim() ? (
+                    <>
+                      <span className="xl:hidden">Foto</span>
+                      <span className="hidden xl:inline">{item.label}</span>
+                    </>
+                  ) : (
+                    <span>{item.label}</span>
+                  )}
+                  {item.badge && (
+                    <span
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        isActive ? 'bg-purple-800/60 text-white' : 'bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Ações Rápidas & Usuário */}
+          <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink-0">
+            {showPwaInstall && <PWAInstallButton isAuthorized={isPwaAuthorized} />}
+
+            <button
+              onClick={onOpenGuide}
+              className="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50/60 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+              title="Guia de Uso"
+              aria-label="Guia de Uso"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+
+            {showGamification && (
+              <div
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold"
+                title={`Ofensiva: ${userProfile.streakDays} dias seguidos`}
+              >
+                <Flame className="w-4 h-4 fill-amber-500 text-amber-500 shrink-0" />
+                <span className="hidden xl:inline text-[11px] font-bold tabular-nums">
+                  {userProfile.streakDays}d
+                </span>
+              </div>
+            )}
+
+            <ThemeToggle showLabel={false} />
+
+            {onLogoutStudent && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onLogoutStudent();
+                }}
+                className="p-2 rounded-full text-rose-600 hover:text-white hover:bg-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 transition-all cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
+                title="Trocar perfil ou e-mail autorizado"
+                aria-label="Trocar perfil ou e-mail autorizado"
+              >
+                <LogOut className="w-4 h-4 shrink-0" />
+              </button>
+            )}
+          </div>
+
+          {/* Botão Menu Mobile */}
+          <div className="flex lg:hidden items-center gap-1.5">
+            {showGamification && (
+              <div
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-bold"
                 title={`Ofensiva: ${userProfile.streakDays} dias seguidos`}
               >
