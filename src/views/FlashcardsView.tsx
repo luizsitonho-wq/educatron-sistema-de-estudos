@@ -866,7 +866,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   aria-checked={includeDiscursive}
                   onClick={() => setIncludeDiscursive((v) => !v)}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                    includeDiscursive ? "bg-purple-600" : "bg-slate-300 dark:bg-slate-600"
+                    includeDiscursive ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-600"
                   }`}
                 >
                   <span
@@ -1095,7 +1095,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   aria-checked={includeDiscursive}
                   onClick={() => setIncludeDiscursive((v) => !v)}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                    includeDiscursive ? "bg-purple-600" : "bg-slate-300 dark:bg-slate-600"
+                    includeDiscursive ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-600"
                   }`}
                 >
                   <span
