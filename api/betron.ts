@@ -991,6 +991,7 @@ Liste as URLs completas no formato https://www.youtube.com/watch?v=ID junto com 
       return res.status(400).json({ ok: false, error: 'Informe o tema ou material para gerar a trilha.' });
     }
 
+        const includeDiscursive = data?.includeDiscursive !== false && data?.includeDiscursive !== 'false';
     const trailSchema = {
       type: Type.OBJECT,
       properties: {
@@ -1066,7 +1067,6 @@ Liste as URLs completas no formato https://www.youtube.com/watch?v=ID junto com 
       required: ['title', 'subject', 'description', 'lessons']
     };
 
-    const includeDiscursive = data?.includeDiscursive !== false && data?.includeDiscursive !== 'false';
     const prompt = `Crie uma trilha pedagógica interativa estilo Duolingo em português do Brasil no EducaTron.
 TEMA: ${cleanTopic || resolvedSubject}
 DISCIPLINA: ${resolvedSubject}
@@ -1163,7 +1163,7 @@ REGRAS:
           title: cleanTailEllipsis(String(ls?.title || `Etapa ${idx + 1}: ${cleanTopic}`)),
           description: cleanTailEllipsis(String(ls?.description || 'Prática progressiva.')),
           xpReward: Math.max(30, Math.min(120, Number(ls?.xpReward) || 50 + idx * 15)),
-          exercises: idx % 2 === 1 ? [exercises[1], exercises[0], exercises[2], exercises[3]] : exercises
+          exercises: idx % 2 === 1 ? [exercises[1], exercises[0], exercises[2], ...(exercises[3] ? [exercises[3]] : [])] : exercises
         };
       });
 
