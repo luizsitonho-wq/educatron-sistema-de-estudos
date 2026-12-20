@@ -77,6 +77,9 @@ export const UploadView: React.FC<UploadViewProps> = ({
     initialTransfer?.summaryData?.trailActivityItems?.length ? 'Simulado de Trilha' : 'ENEM'
   );
 
+  const [includeDiscursive, setIncludeDiscursive] = useState<boolean>(true);
+  const [selectedBoard, setSelectedBoard] = useState<string>("");
+  const [boardMode, setBoardMode] = useState<"question" | "full_exam">("question");
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
   const [currentStepText, setCurrentStepText] = useState('');
