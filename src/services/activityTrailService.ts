@@ -463,6 +463,7 @@ export async function generateBetronActivityTrail(params: {
   notesFile?: File | null;
   editalFile?: File | null;
   onProgress?: ExtractionProgressCallback;
+  includeDiscursive?: boolean;
 }): Promise<{
   trail: ActivityTrail;
   usedOfflineFallback: boolean;
@@ -558,7 +559,8 @@ export async function generateBetronActivityTrail(params: {
             subject: resolvedSubject,
             autoDetectSubject: detection.wasAutoDetected,
             materialText: blockMaterial,
-            lessonCount: 1
+            lessonCount: 1,
+            includeDiscursive: params.includeDiscursive !== false
           })
         });
         const data = await response.json().catch(() => null);

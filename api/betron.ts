@@ -1066,13 +1066,14 @@ Liste as URLs completas no formato https://www.youtube.com/watch?v=ID junto com 
       required: ['title', 'subject', 'description', 'lessons']
     };
 
+    const includeDiscursive = data?.includeDiscursive !== false;
     const prompt = `Crie uma trilha pedagógica interativa estilo Duolingo em português do Brasil no EducaTron.
 TEMA: ${cleanTopic || resolvedSubject}
 DISCIPLINA: ${resolvedSubject}
 QUANTIDADE DE LIÇÕES: ${targetLessons}
 ${cleanMaterial ? `MATERIAL DE APOIO:\n"""\n${cleanMaterial}\n"""` : ''}
 REGRAS:
-- Cada lição tem 4 exercícios distintos e objetivos: flashcard, multipleChoice (4 opções limpas sem A)/1.), match (4 pares left/right) e discursive.
+- Cada lição tem ${includeDiscursive ? "4 exercícios distintos e objetivos: flashcard, multipleChoice (4 opções limpas sem A)/1.), match (4 pares left/right) e discursive" : "3 exercícios distintos e objetivos: flashcard, multipleChoice (4 opções limpas sem A)/1.) e match (4 pares left/right). NÃO inclua questão discursiva"}.
 - Retorne EXCLUSIVAMENTE um JSON válido neste formato exato:
 {"title":"...","subject":"...","description":"...","lessons":[{"title":"...","description":"...","xpReward":50,"flashcard":{"topic":"...","question":"...","answer":"...","explanation":"..."},"multipleChoice":{"topic":"...","question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."},"match":{"topic":"...","instruction":"Associe os conceitos:","pairs":[{"left":"...","right":"..."}],"explanation":"..."},"discursive":{"topic":"...","question":"...","referenceAnswer":"...","expectedKeywords":["...","..."],"explanation":"..."}}]}
 - Nunca crie perguntas genéricas como "O que é Visão Geral?" ou "Todas as anteriores".
@@ -1255,6 +1256,17 @@ RESPOSTA DO ALUNO: "${cleanAnswer.slice(0, 2000)}"`,
   // 7. EXAM / CUSTOM-EXAM / PARSE-EXAM / GRADE-EXAM (Módulo 4)
   // =========================================================================
   if (resolvedAction === 'exam') {
+    const examIncludeDiscursive = data?.includeDiscursive !== false;
+    const examBoard = String(data?.examBoard || data?.board || "").trim();
+    const examBoardMode = String(data?.examBoardMode || "question").trim();
+    const extraDiscursiveRule = examIncludeDiscursive
+      ? ""
+      : "\nREGRA OBRIGATÓRIA DE FORMATO: NÃO inclua nenhuma questão discursiva. TODAS as questões devem ser exclusivamente de múltipla escolha (type: \"multiple_choice\").";
+    const extraBoardRule = examBoard
+      ? examBoardMode === "full_exam"
+        ? `\nREGRA DE BANCA ESPECÍFICA (SIMULADO COMPLETO): Adapte TODO o simulado ao estilo, nível de rigor, linguagem e estrutura de cobrança da banca ${examBoard}. Identifique as questões com "(${examBoard}) " no início do enunciado.`
+        : `\nREGRA DE BANCA ESPECÍFICA: Entre as questões objetivas, inclua pelo menos 1 questão autêntica ou fielmente adaptada no estilo oficial da banca ${examBoard}, iniciando o enunciado com "(${examBoard}) ".`
+      : "";
     const {
       message = '',
       content = '',
@@ -1277,7 +1289,7 @@ DISCIPLINA: ${subject || 'Conhecimentos Gerais'}
 TEMA: ${topic || title || 'Conteúdo de Estudo'}
 INSTRUÇÃO: ${message || 'Elabore questões contextualizadas, claras e com gabarito verificado.'}
 ${allowDiscursive ? 'Inclua EXATAMENTE 1 questão discursiva ("tipo": "discursive") e as demais de múltipla escolha ("tipo": "multiple_choice") com 5 alternativas cada.' : 'TODAS as questões devem ser "multiple_choice" com EXATAMENTE 5 alternativas cada.'}
-${content ? `\nMATERIAL DE APOIO:\n"""\n${String(content).slice(0, 28000)}\n"""` : ''}${activityContext}${activityContext || String(title || '').toLowerCase().includes('trilha') || String(title || '').toLowerCase().includes('pós-atividade') ? '\nREGRA DE BANCA OFICIAL (SIMULADO DE TRILHA): Entre as 9 questões objetivas (multiple_choice), inclua obrigatoriamente EXATAMENTE 1 questão autêntica ou fielmente adaptada de banca de vestibular, universidade ou instituto federal do Brasil (como ENEM, FUVEST, UNICAMP, UNESP, UERJ, UFPI, UESPI, IFs ou outras instituições brasileiras reconhecidas) sobre o conteúdo estudado, começando o enunciado com o nome da banca e ano/origem entre parênteses (ex.: "(ENEM) ...", "(UFPI) ...", "(FUVEST) ...", "(IFPI) ...").' : ''}`; 
+${content ? `\nMATERIAL DE APOIO:\n"""\n${String(content).slice(0, 28000)}\n"""` : ''}${activityContext}${activityContext || String(title || '').toLowerCase().includes('trilha') || String(title || '').toLowerCase().includes('pós-atividade') ? '\nREGRA DE BANCA OFICIAL (SIMULADO DE TRILHA): Entre as 9 questões objetivas (multiple_choice), inclua obrigatoriamente EXATAMENTE 1 questão autêntica ou fielmente adaptada de banca de vestibular, universidade ou instituto federal do Brasil (como ENEM, FUVEST, UNICAMP, UNESP, UERJ, UFPI, UESPI, IFs ou outras instituições brasileiras reconhecidas) sobre o conteúdo estudado, começando o enunciado com o nome da banca e ano/origem entre parênteses (ex.: "(ENEM) ...", "(UFPI) ...", "(FUVEST) ...", "(IFPI) ...").' : ''}${extraDiscursiveRule}${extraBoardRule}`; 
 
     const schema = {
       type: Type.OBJECT,

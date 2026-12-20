@@ -145,6 +145,9 @@ export const UploadView: React.FC<UploadViewProps> = ({
         rawText: textInput,
         structuredExam: structuredPayload,
         summaryData: summaryPayload,
+          includeDiscursive,
+          examBoard: selectedBoard || undefined,
+          examBoardMode: boardMode,
         onProgress: (pct, msg) => {
           setProgressPct(pct);
           setCurrentStepText(msg);
@@ -289,6 +292,88 @@ export const UploadView: React.FC<UploadViewProps> = ({
             <Sparkles className="w-3.5 h-3.5 text-purple-100" />
             <span>MÓDULO 04 · GERAÇÃO DE PROVAS &amp; CORREÇÃO INTEGRADA</span>
           </div>
+
+          {/* Banca Específica & Questões Discursivas */}
+          <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2.5">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+                Banca / Vestibular Específico (opcional)
+              </label>
+              <select
+                value={selectedBoard}
+                onChange={(e) => setSelectedBoard(e.target.value)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                <option value="">Automática (Padrão)</option>
+                <option value="ENEM">ENEM</option>
+                <option value="FUVEST">FUVEST</option>
+                <option value="UNICAMP">UNICAMP</option>
+                <option value="UNESP">UNESP</option>
+                <option value="UESPI">UESPI</option>
+                <option value="UFPI">UFPI</option>
+                <option value="IFPI">IFPI</option>
+                <option value="VUNESP">VUNESP</option>
+                <option value="CEBRASPE">CEBRASPE (CESPE)</option>
+                <option value="FCC">FCC</option>
+                <option value="FGV">FGV</option>
+              </select>
+              {selectedBoard && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setBoardMode("question")}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                      boardMode === "question"
+                        ? "bg-purple-600 text-white border-purple-600"
+                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600"
+                    }`}
+                  >
+                    1 questão da {selectedBoard}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBoardMode("full_exam")}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                      boardMode === "full_exam"
+                        ? "bg-purple-600 text-white border-purple-600"
+                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600"
+                    }`}
+                  >
+                    Simulado inteiro {selectedBoard}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Questões Discursivas
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  {includeDiscursive
+                    ? "Ativadas: a prova pode incluir questões abertas."
+                    : "Desativadas: apenas questões objetivas (múltipla escolha)."}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={includeDiscursive}
+                onClick={() => setIncludeDiscursive((v) => !v)}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                  includeDiscursive ? "bg-purple-600" : "bg-slate-300 dark:bg-slate-600"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    includeDiscursive ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
             Provas &amp; Simulados a partir de Resumos
           </h1>

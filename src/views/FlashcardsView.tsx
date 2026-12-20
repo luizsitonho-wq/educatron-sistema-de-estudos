@@ -122,6 +122,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   const [complementInput, setComplementInput] = useState<string>('');
 
   const [isGenerating, setIsGenerating] = useState(false);
+  const [includeDiscursive, setIncludeDiscursive] = useState<boolean>(true);
   const [generationProgress, setGenerationProgress] = useState(0);
   const [generationStepMsg, setGenerationStepMsg] = useState('');
   const [generationError, setGenerationError] = useState<string | null>(null);
@@ -345,6 +346,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
     try {
       const { trail, usedOfflineFallback, detectedSubject } = await generateBetronActivityTrail({
+        includeDiscursive,
         topic: chosenTopic,
         subject: activeSubject,
         materialText,
