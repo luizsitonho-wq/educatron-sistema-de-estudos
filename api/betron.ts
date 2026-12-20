@@ -1059,7 +1059,7 @@ Liste as URLs completas no formato https://www.youtube.com/watch?v=ID junto com 
                 required: ['topic', 'question', 'referenceAnswer', 'expectedKeywords', 'explanation']
               }
             },
-            required: ['title', 'description', 'xpReward', 'flashcard', 'multipleChoice', 'match', 'discursive']
+            required: includeDiscursive ? ['title', 'description', 'xpReward', 'flashcard', 'multipleChoice', 'match', 'discursive'] : ['title', 'description', 'xpReward', 'flashcard', 'multipleChoice', 'match']
           }
         }
       },
@@ -1143,7 +1143,7 @@ REGRAS:
             pairs: cleanPairs,
             explanation: ls?.match?.explanation ? cleanTailEllipsis(String(ls.match.explanation)) : undefined
           },
-          {
+          ...(includeDiscursive ? [{
             id: `${lId}_disc`,
             type: 'discursive',
             topic: String(ls?.discursive?.topic || cleanTopic || finalSubject).trim(),
@@ -1154,7 +1154,7 @@ REGRAS:
               ? ls.discursive.expectedKeywords.map((k: any) => String(k || '').trim()).filter(Boolean)
               : extractKeywords(String(ls?.discursive?.referenceAnswer || ''), cleanTopic),
             explanation: cleanTailEllipsis(String(ls?.discursive?.explanation || 'Compare sua resposta com o gabarito.'))
-          }
+          }] : [])
         ];
 
         return {
