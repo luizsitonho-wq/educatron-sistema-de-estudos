@@ -585,7 +585,7 @@ export async function generateBetronActivityTrail(params: {
       const rawTitle = String(r.lesson.title || "").replace(/^(?:li[çc][ãa]o|bloco|etapa)\s+[úu]nic[ao]\s*[:\-–]\s*/i, "").trim();
       if (blockCount === 1) return rawTitle || cleanTopic;
       const stripped = rawTitle.replace(/^(?:li[çc][ãa]o|bloco|etapa)\s*\d+\s*[:\-–]\s*/i, "").trim();
-      return `Bloco ${idx + 1}: ${stripped || cleanTopic}`;
+      return stripped || cleanTopic;
     })()
   }));
 
