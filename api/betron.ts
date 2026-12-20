@@ -1077,6 +1077,7 @@ REGRAS:
 - Retorne EXCLUSIVAMENTE um JSON válido neste formato exato:
 {"title":"...","subject":"...","description":"...","lessons":[{"title":"...","description":"...","xpReward":50,"flashcard":{"topic":"...","question":"...","answer":"...","explanation":"..."},"multipleChoice":{"topic":"...","question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."},"match":{"topic":"...","instruction":"Associe os conceitos:","pairs":[{"left":"...","right":"..."}],"explanation":"..."},"discursive":{"topic":"...","question":"...","referenceAnswer":"...","expectedKeywords":["...","..."],"explanation":"..."}}]}
 - Nunca crie perguntas genéricas como "O que é Visão Geral?" ou "Todas as anteriores".
+- O campo title de cada lição DEVE ser um nome curto e específico sobre o conteúdo do resumo (ex.: "Fotossíntese e Respiração"). NUNCA use prefixos como "Bloco 1", "Parte 1", "Lição 1" ou "Etapa 1".
 - IMPORTANTE: Nunca use aspas duplas (") dentro dos textos dos campos JSON (use aspas simples ' se precisar) e mantenha cada explicação objetiva (máximo 2 frases) para garantir JSON 100% íntegro.`;
 
     try {

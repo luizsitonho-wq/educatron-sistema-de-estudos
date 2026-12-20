@@ -534,9 +534,9 @@ export async function generateBetronActivityTrail(params: {
       return "Cubra de forma completa e objetiva todos os conceitos deste resumo breve";
     }
     if (idx === total - 1) {
-      return `Parte ${idx + 1} de ${total}: Cubra exclusivamente os tópicos finais deste trecho do resumo com nível estilo simulado (sem repetir conceitos anteriores)`;
+      return `Cubra exclusivamente os tópicos finais deste trecho do resumo com nível estilo simulado (sem repetir conceitos anteriores)`;
     }
-    return `Parte ${idx + 1} de ${total}: Cubra exclusivamente os conceitos e mecanismos específicos desta parte ${idx + 1} do resumo (sem repetir assuntos de outras partes)`;
+    return `Cubra exclusivamente os conceitos e mecanismos específicos deste trecho do resumo (sem repetir assuntos de outros trechos)`;
   };
 
   params.onProgress?.(
@@ -586,7 +586,7 @@ export async function generateBetronActivityTrail(params: {
     title: (() => {
       const rawTitle = String(r.lesson.title || "").replace(/^(?:li[çc][ãa]o|bloco|etapa)\s+[úu]nic[ao]\s*[:\-–]\s*/i, "").trim();
       if (blockCount === 1) return rawTitle || cleanTopic;
-      const stripped = rawTitle.replace(/^(?:li[çc][ãa]o|bloco|etapa|parte)\s*\d+(?:\s+de\s+\d+)?\s*[:\-–]\s*/i, "").trim();
+      const stripped = rawTitle.replace(/^(?:li[çc][ãa]o|bloco|etapa|parte)\s*(?:\d+|um|dois|tr[êe]s|quatro|cinco)(?:\s+de\s+\d+)?\s*[:\-–]?\s*/i, "").trim();
       return stripped || cleanTopic;
     })()
   }));
