@@ -1066,7 +1066,7 @@ Liste as URLs completas no formato https://www.youtube.com/watch?v=ID junto com 
       required: ['title', 'subject', 'description', 'lessons']
     };
 
-    const includeDiscursive = data?.includeDiscursive !== false;
+    const includeDiscursive = data?.includeDiscursive !== false && data?.includeDiscursive !== 'false';
     const prompt = `Crie uma trilha pedagógica interativa estilo Duolingo em português do Brasil no EducaTron.
 TEMA: ${cleanTopic || resolvedSubject}
 DISCIPLINA: ${resolvedSubject}
