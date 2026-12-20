@@ -849,6 +849,33 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 mb-3">
+                <div>
+                  <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    Questões Discursivas
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {includeDiscursive
+                      ? "Ativadas: inclui questões abertas nas atividades."
+                      : "Desativadas: apenas múltipla escolha, pares e flashcards."}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={includeDiscursive}
+                  onClick={() => setIncludeDiscursive((v) => !v)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                    includeDiscursive ? "bg-purple-600" : "bg-slate-300 dark:bg-slate-600"
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      includeDiscursive ? "translate-x-6" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+              </div>
                   <button
                     type="button"
                     disabled={isGenerating}
@@ -1051,6 +1078,33 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 ? 'Resumo do Módulo 1 pronto para virar trilha interativa.'
                 : 'Selecione um resumo salvo do Módulo 1 acima para liberar a geração.'}
             </span>
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 mb-3">
+                <div>
+                  <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    Questões Discursivas
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {includeDiscursive
+                      ? "Ativadas: inclui questões abertas nas atividades."
+                      : "Desativadas: apenas múltipla escolha, pares e flashcards."}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={includeDiscursive}
+                  onClick={() => setIncludeDiscursive((v) => !v)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                    includeDiscursive ? "bg-purple-600" : "bg-slate-300 dark:bg-slate-600"
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      includeDiscursive ? "translate-x-6" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+              </div>
             <button
               type="button"
               disabled={isGenerating || !hasSelectedSummary}
