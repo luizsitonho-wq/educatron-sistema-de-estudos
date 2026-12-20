@@ -531,12 +531,12 @@ export async function generateBetronActivityTrail(params: {
 
   const getStageFocus = (idx: number, total: number): string => {
     if (total === 1) {
-      return "Bloco Único: Cubra de forma completa e objetiva todos os conceitos deste resumo breve";
+      return "Cubra de forma completa e objetiva todos os conceitos deste resumo breve";
     }
     if (idx === total - 1) {
-      return `Bloco ${idx + 1} de ${total}: Cubra exclusivamente os tópicos finais deste trecho do resumo com nível estilo simulado (sem repetir conceitos anteriores)`;
+      return `Parte ${idx + 1} de ${total}: Cubra exclusivamente os tópicos finais deste trecho do resumo com nível estilo simulado (sem repetir conceitos anteriores)`;
     }
-    return `Bloco ${idx + 1} de ${total}: Cubra exclusivamente os conceitos e mecanismos específicos desta parte ${idx + 1} do resumo (sem repetir assuntos de outras partes)`;
+    return `Parte ${idx + 1} de ${total}: Cubra exclusivamente os conceitos e mecanismos específicos desta parte ${idx + 1} do resumo (sem repetir assuntos de outras partes)`;
   };
 
   params.onProgress?.(
@@ -586,7 +586,7 @@ export async function generateBetronActivityTrail(params: {
     title: (() => {
       const rawTitle = String(r.lesson.title || "").replace(/^(?:li[çc][ãa]o|bloco|etapa)\s+[úu]nic[ao]\s*[:\-–]\s*/i, "").trim();
       if (blockCount === 1) return rawTitle || cleanTopic;
-      const stripped = rawTitle.replace(/^(?:li[çc][ãa]o|bloco|etapa)\s*\d+\s*[:\-–]\s*/i, "").trim();
+      const stripped = rawTitle.replace(/^(?:li[çc][ãa]o|bloco|etapa|parte)\s*\d+(?:\s+de\s+\d+)?\s*[:\-–]\s*/i, "").trim();
       return stripped || cleanTopic;
     })()
   }));
