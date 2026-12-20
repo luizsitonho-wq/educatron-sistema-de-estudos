@@ -591,12 +591,12 @@ export async function generateBetronActivityTrail(params: {
     })()
   }));
 
-  const finalLessons = params.includeDiscursive === false
-    ? lessons.map((ls: any) => ({
+  const filteredFinalLessons = params.includeDiscursive === false
+    ? finalLessons.map((ls: any) => ({
         ...ls,
         exercises: Array.isArray(ls.exercises) ? ls.exercises.filter((ex: any) => ex?.type !== 'discursive') : []
       }))
-    : lessons;
+    : finalLessons;
   const assembledTrail: ActivityTrail = {
     id: `betron_trail_${Date.now().toString(36)}`,
     title: String(firstValid?.trail?.title || cleanTopic || resolvedSubject).trim(),
