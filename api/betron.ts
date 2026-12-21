@@ -1297,7 +1297,13 @@ DISCIPLINA: ${subject || 'Conhecimentos Gerais'}
 TEMA: ${topic || title || 'Conteúdo de Estudo'}
 INSTRUÇÃO: ${message || 'Elabore questões contextualizadas, claras e com gabarito verificado.'}
 ${allowDiscursive ? 'Inclua EXATAMENTE 1 questão discursiva ("tipo": "discursive") e as demais de múltipla escolha ("tipo": "multiple_choice") com 5 alternativas cada.' : 'TODAS as questões devem ser "multiple_choice" com EXATAMENTE 5 alternativas cada.'}
-${content ? `\nMATERIAL DE APOIO:\n"""\n${String(content).slice(0, 28000)}\n"""` : ''}${activityContext}${activityContext || String(title || '').toLowerCase().includes('trilha') || String(title || '').toLowerCase().includes('pós-atividade') ? '\nREGRA DE BANCA OFICIAL (SIMULADO DE TRILHA): Entre as 9 questões objetivas (multiple_choice), inclua obrigatoriamente EXATAMENTE 1 questão autêntica ou fielmente adaptada de banca de vestibular, universidade ou instituto federal do Brasil (como ENEM, FUVEST, UNICAMP, UNESP, UERJ, UFPI, UESPI, IFs ou outras instituições brasileiras reconhecidas) sobre o conteúdo estudado, varie a banca e NÃO use sempre ENEM (escolha preferencialmente entre FUVEST, UNICAMP, UNESP, UERJ, UFPI, UESPI, IFPI, UFMG, UFRGS ou UECE), começando o enunciado com o nome da banca entre parênteses (ex.: "(FUVEST) ...", "(UFPI) ...", "(UNICAMP) ...", "(UNESP) ...").' : ''}${extraDiscursiveRule}${extraBoardRule}`; 
+${content ? `\nMATERIAL DE APOIO:\n"""\n${String(content).slice(0, 28000)}\n"""` : ''}${activityContext}${(() => {
+  const isTrailExam = Boolean(activityContext) || String(title || '').toLowerCase().includes('trilha') || String(title || '').toLowerCase().includes('pós-atividade') || String(data?.category || '').toLowerCase().includes('trilha');
+  if (!isTrailExam || examBoard) return '';
+  const boards = ['FUVEST', 'UNICAMP', 'UNESP', 'UERJ', 'UFPI', 'UESPI', 'IFPI', 'UFMG', 'UFRGS', 'UECE'];
+  const picked = boards[Math.floor(Math.random() * boards.length)];
+  return `\nREGRA OBRIGATÓRIA DE BANCA (SIMULADO DE TRILHA): A ÚLTIMA questão de múltipla escolha DEVE ser no estilo da banca ${picked}, começando OBRIGATORIAMENTE o enunciado com "(${picked}) ". Não ignore esta regra.`;
+})()}${extraDiscursiveRule}${extraBoardRule}`; 
 
     const schema = {
       type: Type.OBJECT,
