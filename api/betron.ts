@@ -1270,11 +1270,13 @@ RESPOSTA DO ALUNO: "${cleanAnswer.slice(0, 2000)}"`,
     const extraDiscursiveRule = examIncludeDiscursive
       ? ""
       : "\nREGRA OBRIGATÓRIA DE FORMATO: NÃO inclua nenhuma questão discursiva. TODAS as questões devem ser exclusivamente de múltipla escolha (type: \"multiple_choice\").";
-    const extraBoardRule = examBoard
-      ? examBoardMode === "full_exam"
-        ? `\nREGRA DE BANCA ESPECÍFICA (SIMULADO COMPLETO): Adapte TODO o simulado ao estilo, nível de rigor, linguagem e estrutura de cobrança da banca ${examBoard}. Identifique as questões com "(${examBoard}) " no início do enunciado.`
-        : `\nREGRA DE BANCA ESPECÍFICA: Entre as questões objetivas, inclua pelo menos 1 questão autêntica ou fielmente adaptada no estilo oficial da banca ${examBoard}, iniciando o enunciado com "(${examBoard}) ".`
-      : "";
+    const extraBoardRule = examBoardMode === "none"
+      ? "\nREGRA OBRIGATÓRIA DE BANCA: NÃO inclua nenhuma questão de banca externa (não use ENEM, FUVEST, UNICAMP, etc.). Crie apenas questões inéditas baseadas no conteúdo."
+      : examBoard
+        ? examBoardMode === "full_exam"
+          ? `\nREGRA DE BANCA ESPECÍFICA (SIMULADO COMPLETO): Adapte TODO o simulado ao estilo, nível de rigor, linguagem e estrutura de cobrança da banca ${examBoard}. Identifique as questões com "(${examBoard}) " no início do enunciado.`
+          : `\nREGRA DE BANCA ESPECÍFICA: Entre as questões objetivas, inclua pelo menos 1 questão autêntica ou fielmente adaptada no estilo oficial da banca ${examBoard}, iniciando o enunciado com "(${examBoard}) ".`
+        : "";
     const {
       message = '',
       content = '',
@@ -1299,7 +1301,7 @@ INSTRUÇÃO: ${message || 'Elabore questões contextualizadas, claras e com gaba
 ${allowDiscursive ? 'Inclua EXATAMENTE 1 questão discursiva ("tipo": "discursive") e as demais de múltipla escolha ("tipo": "multiple_choice") com 5 alternativas cada.' : 'TODAS as questões devem ser "multiple_choice" com EXATAMENTE 5 alternativas cada.'}
 ${content ? `\nMATERIAL DE APOIO:\n"""\n${String(content).slice(0, 28000)}\n"""` : ''}${activityContext}${(() => {
   const isTrailExam = Boolean(activityContext) || String(title || '').toLowerCase().includes('trilha') || String(title || '').toLowerCase().includes('pós-atividade') || String(data?.category || '').toLowerCase().includes('trilha');
-  if (!isTrailExam || examBoard) return '';
+  if (!isTrailExam || examBoard || examBoardMode === "none") return '';
   const boards = ['FUVEST', 'UNICAMP', 'UNESP', 'UERJ', 'UFPI', 'UESPI', 'IFPI', 'UFMG', 'UFRGS', 'UECE'];
   const picked = boards[Math.floor(Math.random() * boards.length)];
   return `\nREGRA OBRIGATÓRIA DE BANCA (SIMULADO DE TRILHA): A ÚLTIMA questão de múltipla escolha DEVE ser no estilo da banca ${picked}, começando OBRIGATORIAMENTE o enunciado com "(${picked}) ". Não ignore esta regra.`;

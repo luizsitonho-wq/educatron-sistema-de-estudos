@@ -79,7 +79,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
 
   const [includeDiscursive, setIncludeDiscursive] = useState<boolean>(true);
   const [selectedBoard, setSelectedBoard] = useState<string>("");
-  const [boardMode, setBoardMode] = useState<"question" | "full_exam">("question");
+  const [boardMode, setBoardMode] = useState<"none" | "question" | "full_exam">("question");
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
   const [currentStepText, setCurrentStepText] = useState('');
@@ -149,7 +149,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
         structuredExam: structuredPayload,
         summaryData: summaryPayload,
           includeDiscursive,
-          examBoard: selectedBoard || undefined,
+          examBoard: boardMode === "none" ? undefined : (selectedBoard || undefined),
           examBoardMode: boardMode,
         onProgress: (pct, msg) => {
           setProgressPct(pct);
@@ -304,7 +304,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
               </label>
               <select
                 value={selectedBoard}
-                onChange={(e) => setSelectedBoard(e.target.value)}
+                onChange={(e) => { setSelectedBoard(e.target.value); if (e.target.value && boardMode === "none") setBoardMode("question"); }}
                 className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
               >
                 <option value="">Automática (Padrão)</option>
@@ -320,7 +320,23 @@ export const UploadView: React.FC<UploadViewProps> = ({
                 <option value="FCC">FCC</option>
                 <option value="FGV">FGV</option>
               </select>
-              {selectedBoard && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBoardMode("none");
+                    setSelectedBoard("");
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                    boardMode === "none"
+                      ? "bg-slate-700 text-white border-slate-700"
+                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600"
+                  }`}
+                >
+                  Sem banca (inéditas)
+                </button>
+              </div>
+              {selectedBoard && boardMode !== "none" && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button
                     type="button"
