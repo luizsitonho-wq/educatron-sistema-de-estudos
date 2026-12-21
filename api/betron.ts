@@ -1075,7 +1075,7 @@ ${cleanMaterial ? `MATERIAL DE APOIO:\n"""\n${cleanMaterial}\n"""` : ''}
 REGRAS:
 - Cada lição tem ${includeDiscursive ? "4 exercícios distintos e objetivos: flashcard, multipleChoice (4 opções limpas sem A)/1.), match (4 pares left/right) e discursive" : "3 exercícios distintos e objetivos: flashcard, multipleChoice (4 opções limpas sem A)/1.) e match (4 pares left/right). NÃO inclua questão discursiva"}.
 - Retorne EXCLUSIVAMENTE um JSON válido neste formato exato:
-{"title":"...","subject":"...","description":"...","lessons":[{"title":"...","description":"...","xpReward":50,"flashcard":{"topic":"...","question":"...","answer":"...","explanation":"..."},"multipleChoice":{"topic":"...","question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."},"match":{"topic":"...","instruction":"Associe os conceitos:","pairs":[{"left":"...","right":"..."}],"explanation":"..."},"discursive":{"topic":"...","question":"...","referenceAnswer":"...","expectedKeywords":["...","..."],"explanation":"..."}}]}
+{"title":"...","subject":"...","description":"...","lessons":[{"title":"...","description":"...","xpReward":50,"flashcard":{"topic":"...","question":"...","answer":"...","explanation":"..."},"multipleChoice":{"topic":"...","question":"...","options":["...","...","...","..."],"correctIndex":2,"explanation":"..."},"match":{"topic":"...","instruction":"Associe os conceitos:","pairs":[{"left":"...","right":"..."}],"explanation":"..."},"discursive":{"topic":"...","question":"...","referenceAnswer":"...","expectedKeywords":["...","..."],"explanation":"..."}}]}
 - Nunca crie perguntas genéricas como "O que é Visão Geral?" ou "Todas as anteriores".
 - O campo title de cada lição DEVE ser um nome curto e específico sobre o conteúdo do resumo (ex.: "Fotossíntese e Respiração"). NUNCA use prefixos como "Bloco 1", "Parte 1", "Lição 1" ou "Etapa 1".
 - IMPORTANTE: Nunca use aspas duplas (") dentro dos textos dos campos JSON (use aspas simples ' se precisar) e mantenha cada explicação objetiva (máximo 2 frases) para garantir JSON 100% íntegro.`;
@@ -1101,7 +1101,14 @@ REGRAS:
           .filter(Boolean)
           .slice(0, 4);
         const rawIdx = Number(ls?.multipleChoice?.correctIndex);
-        const correctIndex = Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < mcOpts.length ? rawIdx : 0;
+        const safeIdx = Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < mcOpts.length ? rawIdx : 0;
+        const indexedMc = mcOpts.map((text: string, i: number) => ({ text, isCorrect: i === safeIdx }));
+        for (let i = indexedMc.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indexedMc[i], indexedMc[j]] = [indexedMc[j], indexedMc[i]];
+        }
+        const shuffledMcOpts = indexedMc.map((x: any) => x.text);
+        const correctIndex = Math.max(0, indexedMc.findIndex((x: any) => x.isCorrect));
 
         const cleanPairs = (Array.isArray(ls?.match?.pairs) ? ls.match.pairs : [])
           .filter((p: any) => p?.left && p?.right)
@@ -1130,7 +1137,7 @@ REGRAS:
             topic: String(ls?.multipleChoice?.topic || cleanTopic || finalSubject).trim(),
             subject: finalSubject,
             question: cleanTailEllipsis(String(ls?.multipleChoice?.question || '')),
-            options: mcOpts,
+            options: shuffledMcOpts,
             correctIndex,
             explanation: cleanTailEllipsis(String(ls?.multipleChoice?.explanation || 'Alternativa respaldada pelo conteúdo.'))
           },
@@ -1290,7 +1297,7 @@ DISCIPLINA: ${subject || 'Conhecimentos Gerais'}
 TEMA: ${topic || title || 'Conteúdo de Estudo'}
 INSTRUÇÃO: ${message || 'Elabore questões contextualizadas, claras e com gabarito verificado.'}
 ${allowDiscursive ? 'Inclua EXATAMENTE 1 questão discursiva ("tipo": "discursive") e as demais de múltipla escolha ("tipo": "multiple_choice") com 5 alternativas cada.' : 'TODAS as questões devem ser "multiple_choice" com EXATAMENTE 5 alternativas cada.'}
-${content ? `\nMATERIAL DE APOIO:\n"""\n${String(content).slice(0, 28000)}\n"""` : ''}${activityContext}${activityContext || String(title || '').toLowerCase().includes('trilha') || String(title || '').toLowerCase().includes('pós-atividade') ? '\nREGRA DE BANCA OFICIAL (SIMULADO DE TRILHA): Entre as 9 questões objetivas (multiple_choice), inclua obrigatoriamente EXATAMENTE 1 questão autêntica ou fielmente adaptada de banca de vestibular, universidade ou instituto federal do Brasil (como ENEM, FUVEST, UNICAMP, UNESP, UERJ, UFPI, UESPI, IFs ou outras instituições brasileiras reconhecidas) sobre o conteúdo estudado, começando o enunciado com o nome da banca e ano/origem entre parênteses (ex.: "(ENEM) ...", "(UFPI) ...", "(FUVEST) ...", "(IFPI) ...").' : ''}${extraDiscursiveRule}${extraBoardRule}`; 
+${content ? `\nMATERIAL DE APOIO:\n"""\n${String(content).slice(0, 28000)}\n"""` : ''}${activityContext}${activityContext || String(title || '').toLowerCase().includes('trilha') || String(title || '').toLowerCase().includes('pós-atividade') ? '\nREGRA DE BANCA OFICIAL (SIMULADO DE TRILHA): Entre as 9 questões objetivas (multiple_choice), inclua obrigatoriamente EXATAMENTE 1 questão autêntica ou fielmente adaptada de banca de vestibular, universidade ou instituto federal do Brasil (como ENEM, FUVEST, UNICAMP, UNESP, UERJ, UFPI, UESPI, IFs ou outras instituições brasileiras reconhecidas) sobre o conteúdo estudado, varie a banca e NÃO use sempre ENEM (escolha preferencialmente entre FUVEST, UNICAMP, UNESP, UERJ, UFPI, UESPI, IFPI, UFMG, UFRGS ou UECE), começando o enunciado com o nome da banca entre parênteses (ex.: "(FUVEST) ...", "(UFPI) ...", "(UNICAMP) ...", "(UNESP) ...").' : ''}${extraDiscursiveRule}${extraBoardRule}`; 
 
     const schema = {
       type: Type.OBJECT,
@@ -1345,7 +1352,7 @@ ${content ? `\nMATERIAL DE APOIO:\n"""\n${String(content).slice(0, 28000)}\n"""`
               explicacao: String(q?.explicacao || mirror).trim()
             };
           }
-          const alts = (Array.isArray(q?.alternativas) ? q.alternativas : [])
+          const rawAlts = (Array.isArray(q?.alternativas) ? q.alternativas : [])
             .map((a: any) => stripAlternativePrefix(String(a || '')))
             .filter(Boolean)
             .slice(0, 5);
@@ -1355,8 +1362,18 @@ ${content ? `\nMATERIAL DE APOIO:\n"""\n${String(content).slice(0, 28000)}\n"""`
           return {
             tipo: 'multiple_choice' as const,
             enunciado: String(q?.enunciado || '').trim(),
-            alternativas: alts,
-            correta,
+            ...(() => {
+              const indexed = alts.map((text: string, i: number) => ({ text, isCorrect: i === correta }));
+              for (let i = indexed.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+              }
+              return {
+                alternativas: indexed.map((x: any) => x.text),
+                correta: Math.max(0, indexed.findIndex((x: any) => x.isCorrect))
+              };
+            })(),
+            // correta embaralhada acima //
             topico: String(q?.topico || topic || disciplina).trim(),
             disciplina: String(q?.disciplina || disciplina).trim(),
             explicacao: String(q?.explicacao || `Alternativa correta: ${OPTION_LETTERS[correta]}.`).trim()
